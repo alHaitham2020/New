@@ -1,4 +1,4 @@
-﻿using DevExpress.Mvvm.UI.Native;
+﻿﻿using DevExpress.Mvvm.UI.Native;
 using DevExpress.Utils.Serializing;
 using DevExpress.Xpf.Core.Serialization;
 using ISoft.Mvvm.Helpers;
@@ -29,7 +29,7 @@ namespace ISoft.Wpf.RichReports.Controls
 {
     [TemplatePart(Name = PART_FieldsPanel, Type = typeof(RichReportDesignerFieldsPanel))]
     [TemplatePart(Name = PART_RichEdit, Type = typeof(RichReportDesignerEditorControl))]
-    public class RichReportDesignerControl : Control, IRichReportDesignerControl, IBackstageOwner<RichReportDesignerBackstageTab>
+    public class RichReportDesignerControl : Control, IRichReportDesignerControl, IRichReportDocumentDesignerControl, IBackstageOwner<RichReportDesignerBackstageTab>
     {
         private const string PART_RichEdit = "PART_RichEdit";
         private const string PART_FieldsPanel = "PART_FieldsPanel";
@@ -42,6 +42,7 @@ namespace ISoft.Wpf.RichReports.Controls
         private static readonly DependencyPropertyKey DisplayFieldsPropertyKey;
 
         public static readonly DependencyProperty ReportProperty;
+        public static readonly DependencyProperty DocumentSessionProperty;
         public static readonly DependencyProperty AutoUpdateWindowTitleProperty;
         public static readonly DependencyProperty ShowFieldsPanelProperty;
 
@@ -71,6 +72,10 @@ namespace ISoft.Wpf.RichReports.Controls
                 .Register<IXpfRichReport>(nameof(Report), out ReportProperty, null, delegate (RichReportDesignerControl d)
                 {
                     d.OnReportSourceChanged(d.Report);
+                })
+                .Register<XpfRichReportDesignerDocumentSession>(nameof(DocumentSession), out DocumentSessionProperty, null, delegate (RichReportDesignerControl d, DependencyPropertyChangedEventArgs e)
+                {
+                    d.OnDocumentSessionSourceChanged(e);
                 })
                 .RegisterReadOnly<IRichReportTemplate>(nameof(ActiveReportTemplateProperty), out ActiveReportTemplatePropertyKey, out ActiveReportTemplateProperty, defaultValue: null)
                 .Register<RichReportDesignerCommands>(nameof(Commands), out CommandsProperty, null, delegate (RichReportDesignerControl d, DependencyPropertyChangedEventArgs e)
@@ -138,7 +143,23 @@ namespace ISoft.Wpf.RichReports.Controls
 
         public bool IsLoading { get; private set; }
 
-        public bool IsReady => !IsLoading && Report != null && ActiveReportTemplate != null;
+        public bool IsReady => !IsLoading
+            && (Document != null || Report != null)
+            && ActiveReportTemplate != null;
+
+        /// <summary>
+        /// Gets or sets the document session used by the Model → Document architecture.
+        /// The session owns the active document; the designer only observes it.
+        /// </summary>
+        public XpfRichReportDesignerDocumentSession DocumentSession
+        {
+            get => (XpfRichReportDesignerDocumentSession)GetValue(DocumentSessionProperty);
+            set => SetValue(DocumentSessionProperty, value);
+        }
+
+        public IXpfRichReportModel Model => DocumentSession?.Model;
+
+        public IRichReportDocument Document => DocumentSession?.Document;
 
         // used in designer xaml
         public RichReportDesignerEditorControl EditControl
@@ -270,6 +291,8 @@ namespace ISoft.Wpf.RichReports.Controls
             if (!DesignerProperties.GetIsInDesignMode(this))
             {
                 Controller.Editor.Install(fieldsPanel, editor);
+                if (Document != null)
+                    RegisterEditorServices();
             }
         }
 
@@ -284,12 +307,18 @@ namespace ISoft.Wpf.RichReports.Controls
 
         private void RegisterEditorServices()
         {
-            Report?.CopyRequiredEditorDesignServices(editor!);
+            if (editor == null)
+                return;
+
+            if (Document != null)
+                Document.CopyRequiredEditorDesignServices(editor);
+            else
+                Report?.CopyRequiredEditorDesignServices(editor);
         }
 
         internal T GetService<T>() where T : class
         {
-            return Report?.GetService<T>() ?? default;
+            return Document?.GetService<T>() ?? Report?.GetService<T>() ?? default;
         }
 
         private void EnsureEditorLoaded()
@@ -315,10 +344,21 @@ namespace ISoft.Wpf.RichReports.Controls
             DisplayFields.LoadFromSource(DisplayFieldsBuilder.Build(report));
         }
 
+        private void BuildDisplayFields(IRichReportModel model, IRichReportDocument document)
+        {
+            DisplayFields.LoadFromSource(DisplayFieldsBuilder.Build(model, document));
+        }
+
         private void RefreshTemplatesSource(IXpfRichReport report)
         {
             report.DefaultTemplatesSource?.LoadIfNotLoaded();
             report.StoreTemplatesSource?.LoadIfNotLoaded();
+        }
+
+        private void RefreshTemplatesSource(IXpfRichReportModel model)
+        {
+            model.DefaultTemplatesSource?.LoadIfNotLoaded();
+            model.StoreTemplatesSource?.LoadIfNotLoaded();
         }
 
         private void LoadTemplateSource(IRichReportTemplate template)
@@ -387,6 +427,11 @@ namespace ISoft.Wpf.RichReports.Controls
 
         private void OnReportSourceChanged(IXpfRichReport report)
         {
+            // Once a document session is supplied, the legacy facade is no longer the
+            // source of editor state. Keeping the old path here preserves existing clients.
+            if (DocumentSession != null)
+                return;
+
             if (report == null)
             {
                 DisplayFields.Clear();
@@ -397,12 +442,63 @@ namespace ISoft.Wpf.RichReports.Controls
             try
             {
                 RegisterEditorServices();
-
                 BuildDisplayFields(report);
-
                 RefreshTemplatesSource(report);
-
                 LoadTemplateSource(report.DesignerTemplate);
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        private void OnDocumentSessionSourceChanged(DependencyPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is XpfRichReportDesignerDocumentSession oldSession)
+                oldSession.DocumentChanged -= OnDocumentSessionChanged;
+
+            if (e.NewValue is XpfRichReportDesignerDocumentSession newSession)
+                newSession.DocumentChanged += OnDocumentSessionChanged;
+
+            OnDocumentSessionChanged(this, EventArgs.Empty);
+        }
+
+        private void OnDocumentSessionChanged(object sender, EventArgs e)
+        {
+            if (DocumentSession == null || Document == null)
+            {
+                DisplayFields.Clear();
+                ((IRichReportDesignerControl)this).RaiseActiveTemplateChanged(null);
+                return;
+            }
+
+            IsLoading = true;
+            try
+            {
+                RegisterEditorServices();
+
+                // A session owns the runtime document, while the RichEdit control owns the
+                // visual editing surface. Keep both synchronized whenever the session opens
+                // or replaces its document.
+                var template = DocumentSession.Template;
+                if (template != null)
+                {
+                    if (editor == null)
+                        ApplyTemplate();
+
+                    if (editor != null && !editor.LoadDocumentOrCreateNew(template.Content))
+                        throw new InvalidOperationException("The report template content could not be loaded into the designer editor.");
+
+                    editor?.UpdateChangeState(false);
+                }
+
+                BuildDisplayFields(Model, Document);
+                RefreshTemplatesSource(Model);
+                ((IRichReportDesignerControl)this).RaiseActiveTemplateChanged(template);
+            }
+            catch (Exception ex)
+            {
+                OnException(ex);
             }
             finally
             {
@@ -461,6 +557,29 @@ namespace ISoft.Wpf.RichReports.Controls
 
         internal bool CanOpenDefault(IRichReportTemplatePreviewItem item) => Controller.TemplateController.CanOpenDefault(item);
 
+        /// <summary>Opens a template through the document session.</summary>
+        public Task OpenAsync(IRichReportTemplate template)
+        {
+            if (DocumentSession == null)
+                throw new InvalidOperationException("A document session is required to open a template.");
+
+            return DocumentSession.OpenAsync(template);
+        }
+
+        /// <summary>Closes the active document through its owning session.</summary>
+        public Task CloseAsync()
+        {
+            if (DocumentSession == null)
+                return Task.CompletedTask;
+
+            return DocumentSession.CloseAsync();
+        }
+
+        public void RefreshDisplayFields()
+        {
+            ((IRichReportDesignerControl)this).RefreshDisplayFields();
+        }
+
         internal Task OpenAsync(IRichReportTemplatePreviewItem item) => Controller.TemplateController.OpenAsync(item);
 
         internal bool CanOpen(IRichReportTemplatePreviewItem item) => Controller.TemplateController.CanOpen(item);
@@ -493,11 +612,40 @@ namespace ISoft.Wpf.RichReports.Controls
 
         bool IRichReportDesigner.IsInDesignTime => DesignerProperties.GetIsInDesignMode(this);
 
+        IRichReportModel IRichReportDocumentDesigner.Model => Model;
+
+        IRichReportDocument IRichReportDocumentDesigner.Document => Document;
+
+        Task IRichReportDocumentDesignerControl.SaveAsync() => SaveAsync();
+
+        Task IRichReportDocumentDesignerControl.SaveAsAsync(string name) => SaveAsAsync(name);
+
+        Task IRichReportDocumentDesignerControl.ShowPrintPreviewAsync() => ShowPrintPreviewAsync();
+
         IRichReport IRichReportDesigner.Report => Report;
 
         IRichReportTemplate IRichReportDesigner.ActiveReportTemplate => ActiveReportTemplate;
 
         IBackstageManager<RichReportDesignerBackstageTab> IRichReportDesignerControl.BackstageManager => _backstageManager;
+
+        IRichReportDesignerInnerEditor IRichReportDocumentDesignerControl.InnerEditor => editor;
+
+        string IRichReportDocumentDesignerControl.DefaultNewTemplateName
+        {
+            get => DefaultNewTemplateName;
+            set => DefaultNewTemplateName = value;
+        }
+
+        IBackstageManager<RichReportDesignerBackstageTab> IRichReportDocumentDesignerControl.BackstageManager => _backstageManager;
+
+        void IRichReportDocumentDesignerControl.RaiseActiveTemplateChanged(IRichReportTemplate template)
+            => ((IRichReportDesignerControl)this).RaiseActiveTemplateChanged(template);
+
+        void IRichReportDocumentDesignerControl.RaiseTemplateSaved(IRichReportTemplate template, bool isNew)
+            => ((IRichReportDesignerControl)this).RaiseTemplateSaved(template, isNew);
+
+        void IRichReportDocumentDesignerControl.HandleException(Exception exception)
+            => OnException(exception);
 
         IRichDisplayFieldGroupCollection IRichReportDesigner.DisplayFields => DisplayFields;
 
@@ -534,12 +682,13 @@ namespace ISoft.Wpf.RichReports.Controls
         {
             TemplateSaved?.Invoke(this, new RichReportDesignerTemplateSavedEventArgs(template, isNew));
 
-            Report.DoIfNotNull(async r =>
+            var source = Model != null ? Model.StoreTemplatesSource : Report?.StoreTemplatesSource;
+            source.DoIfNotNull(async s =>
             {
                 try
                 {
                     DataChangeMessageType changedType = isNew ? DataChangeMessageType.Insert : DataChangeMessageType.Update;
-                    await r.StoreTemplatesSource.OnItemChangedAsync(changedType, template.Id);
+                    await s.OnItemChangedAsync(changedType, template.Id);
                 }
                 catch (Exception ex)
                 {
@@ -562,9 +711,13 @@ namespace ISoft.Wpf.RichReports.Controls
 
         void IRichReportDesigner.OnCalculatedDisplayFieldChanged(string fieldName)
         {
-            Report.OnCalculatedFieldChanged(fieldName);
+            if (Document != null)
+                Document.OnCalculatedFieldChanged(fieldName);
+            else
+                Report?.OnCalculatedFieldChanged(fieldName);
 
-            var calculatedFieldProperty = Report.CalculatedFieldProperties.FindByName(fieldName);
+            var calculatedFieldProperty = Document?.CalculatedFieldProperties.FindByName(fieldName)
+                ?? Report?.CalculatedFieldProperties.FindByName(fieldName);
             if (calculatedFieldProperty == null) return;
 
             if (DisplayFields.FindGroupByCategory(RichFieldGroupCategory.CalculatedFields) is not RichDisplayFieldGroup group) return;
@@ -581,7 +734,10 @@ namespace ISoft.Wpf.RichReports.Controls
 
         void IRichReportDesigner.OnCalculatedDisplayFieldRemoved(string fieldName)
         {
-            Report.OnCalculatedFieldRemoved(fieldName);
+            if (Document != null)
+                Document.OnCalculatedFieldRemoved(fieldName);
+            else
+                Report?.OnCalculatedFieldRemoved(fieldName);
 
             if (DisplayFields.FindGroupByCategory(RichFieldGroupCategory.CalculatedFields) is not RichDisplayFieldGroup group) return;
 
@@ -605,6 +761,13 @@ namespace ISoft.Wpf.RichReports.Controls
 
         void IRichReportDesignerControl.RefreshDisplayFields()
         {
+            if (Document != null && Model != null)
+            {
+                Document.RefreshCalculatedFields();
+                BuildDisplayFields(Model, Document);
+                return;
+            }
+
             if (Report == null) return;
 
             Report.RefreshCalculatedFields();

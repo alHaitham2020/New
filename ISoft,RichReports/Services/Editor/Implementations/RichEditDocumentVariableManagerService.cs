@@ -8,22 +8,29 @@ namespace ISoft.RichReports.Services.Editor.Implementations
     public class RichEditDocumentVariableManagerService : IRichEditDocumentVariablePropertiesManagerService
     {
         private readonly IRichReport _report;
+        private readonly IRichReportDocument _document;
 
         public RichEditDocumentVariableManagerService(IRichReport report)
         {
-            _report = report;
+            _report = report ?? throw new System.ArgumentNullException(nameof(report));
         }
+
+        public RichEditDocumentVariableManagerService(IRichReportDocument document)
+        {
+            _document = document ?? throw new System.ArgumentNullException(nameof(document));
+        }
+
+        private IRichDocumentVariablesProperties Properties => _document != null ? _document.DocumentVariablesProperties : _report.DocumentVariablesProperties;
 
         public string GetDisplayName(string variableName)
         {
-            return _report
-                     .DocumentVariablesProperties
+            return Properties
                      .GetProperty(variableName)?.DisplayName ?? null;
         }
 
         public virtual void Calculate(CalculateDocumentVariableEventArgs e)
         {
-            var property = _report.DocumentVariablesProperties.GetProperty(e.VariableName);
+            var property = Properties.GetProperty(e.VariableName);
             if (property != null)
             {
                 e.Value = property.GetDisplayValue();

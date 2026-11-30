@@ -1,11 +1,14 @@
 ﻿using DevExpress.Mvvm.DataAnnotations;
 using DevExpress.XtraPrinting;
-using DevExpress.XtraReports.UI;
 using ISoft.Mvvm.ViewModel.Common;
 using ISoft.RichReports.Helpers;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.RichReports.Models.Reports;
+using ISoft.RichReports.Services.Reports.Abstractions;
 using ISoft.Utils.Extentions;
 using ISoft.Utils.Helpers;
 using ISoft.Wpf.RichReports.Models;
+using ISoft.Wpf.RichReports.Services.Reports;
 using System;
 using System.Threading.Tasks;
 
@@ -16,13 +19,26 @@ namespace ISoft.Wpf.RichReports.ViewModels
     /// </summary>
     public class RichReportTemplatesEditorDialogViewModel : DocumentViewModelBase
     {
+        // Legacy facade retained for existing callers. New dialog instances use Model only.
         public virtual IXpfRichReport Report { get; set; }
+
+        public virtual IXpfRichReportModel Model { get; set; }
 
         public virtual Guid? SelectedTemplateItemKey { get; set; }
 
+        /// <summary>Unified source for the document-first and legacy dialog paths.</summary>
+        public IXpfRichReportTemplateItemsSource TemplatesSource
+            => Model != null ? Model.StoreTemplatesSource : Report?.StoreTemplatesSource;
+
         public RichReportTemplatesEditorDialogViewModel(IXpfRichReport report)
         {
-            Report = report;
+            Report = report ?? throw new ArgumentNullException(nameof(report));
+        }
+
+        public RichReportTemplatesEditorDialogViewModel(IXpfRichReportModel model)
+        {
+            Model = model ?? throw new ArgumentNullException(nameof(model));
+            Model.Initialize();
         }
 
         #region Commands
@@ -31,7 +47,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
             try
             {
                 Close();
-                await Report.NewTemplateAsync();
+                if (Model != null)
+                    await new XpfRichReportDocumentDesignerService(Model).NewTemplateAsync();
+                else
+                    await Report.NewTemplateAsync();
             }
             catch (Exception ex)
             {
@@ -41,7 +60,9 @@ namespace ISoft.Wpf.RichReports.ViewModels
 
         public bool CanNew()
         {
-            return Report.ReturnValueOrDefault(x => x.PermissionInfo.AllowCreateNewTemplate, false);
+            return Model != null
+                ? Model.PermissionInfo != null && Model.PermissionInfo.AllowCreateNewTemplate
+                : Report != null && Report.ReturnValueOrDefault(x => x.PermissionInfo.AllowCreateNewTemplate, false);
         }
 
         public async Task Clone()
@@ -49,7 +70,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
             try
             {
                 Close();
-                await Report.CloneTemplateAsync(SelectedTemplateItemKey);
+                if (Model != null)
+                    await new XpfRichReportDocumentDesignerService(Model).CloneTemplateAsync(SelectedTemplateItemKey);
+                else
+                    await Report.CloneTemplateAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -59,7 +83,9 @@ namespace ISoft.Wpf.RichReports.ViewModels
 
         public bool CanClone()
         {
-            return CanExecuteTemplateItemCommand() && Report.ReturnValueOrDefault(x => x.PermissionInfo.AllowCreateNewTemplate, false);
+            return CanExecuteTemplateItemCommand() && (Model != null
+                ? Model.PermissionInfo != null && Model.PermissionInfo.AllowCreateNewTemplate
+                : Report != null && Report.ReturnValueOrDefault(x => x.PermissionInfo.AllowCreateNewTemplate, false));
         }
 
         [Command(CanExecuteMethodName = nameof(CanExecuteTemplateItemCommand))]
@@ -68,7 +94,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
             try
             {
                 Close();
-                await Report.EditTemplateAsync(SelectedTemplateItemKey);
+                if (Model != null)
+                    await new XpfRichReportDocumentDesignerService(Model).EditTemplateAsync(SelectedTemplateItemKey);
+                else
+                    await Report.EditTemplateAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -81,7 +110,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
         {
             try
             {
-                await Report.ShowPrintDialogAsync(SelectedTemplateItemKey);
+                if (Model != null)
+                    await ExecuteDocumentPrintAsync((manager, template) => manager.ShowPrintDialogAsync(template));
+                else
+                    await Report.ShowPrintDialogAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -94,7 +126,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
         {
             try
             {
-                await Report.PrintDirectAsync(SelectedTemplateItemKey);
+                if (Model != null)
+                    await ExecuteDocumentPrintAsync((manager, template) => manager.PrintDirectAsync(template));
+                else
+                    await Report.PrintDirectAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -107,7 +142,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
         {
             try
             {
-                await Report.ShowPrintPreviewAsync(SelectedTemplateItemKey);
+                if (Model != null)
+                    await ExecuteDocumentPrintAsync((manager, template) => manager.ShowPrintPreviewAsync(template));
+                else
+                    await Report.ShowPrintPreviewAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -119,7 +157,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
         {
             try
             {
-                await Report.ExportAsync(SelectedTemplateItemKey, format);
+                if (Model != null)
+                    await ExecuteDocumentPrintAsync((manager, template) => manager.ExportAsync(template, format));
+                else
+                    await Report.ExportAsync(SelectedTemplateItemKey, format);
             }
             catch (Exception ex)
             {
@@ -136,7 +177,10 @@ namespace ISoft.Wpf.RichReports.ViewModels
         {
             try
             {
-                Report.StoreTemplatesSource.Refresh();
+                if (Model != null)
+                    Model.StoreTemplatesSource?.Refresh();
+                else
+                    Report?.StoreTemplatesSource?.Refresh();
             }
             catch (Exception ex)
             {
@@ -146,12 +190,31 @@ namespace ISoft.Wpf.RichReports.ViewModels
 
         public bool CanRefresh()
         {
-            return Report != null;
+            return Model != null || Report != null;
         }
 
         public bool CanExecuteTemplateItemCommand()
         {
-            return !SelectedTemplateItemKey.IsNullOrEmpty();
+            return !SelectedTemplateItemKey.IsNullOrEmpty() && (Model != null || Report != null);
+        }
+
+        private async Task ExecuteDocumentPrintAsync(Func<IRichReportPrintingService, IRichReportTemplate, Task> operation)
+        {
+            if (Model == null) throw new InvalidOperationException("The document model is not available.");
+            var template = await Model.TemplateStorage.LoadAsync(SelectedTemplateItemKey).ConfigureAwait(true);
+            if (template == null) throw new InvalidOperationException("The selected template could not be found.");
+
+            IRichReportDocument document = null;
+            try
+            {
+                document = await Model.CreateDocumentAsync(template).ConfigureAwait(true);
+                var printingService = document.GetRequiredService<IRichReportPrintingService>();
+                await operation(printingService, template).ConfigureAwait(true);
+            }
+            finally
+            {
+                (document as IDisposable)?.Dispose();
+            }
         }
 
         #endregion

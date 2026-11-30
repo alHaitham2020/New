@@ -1,4 +1,4 @@
-﻿using DevExpress.Mvvm.DataAnnotations;
+using DevExpress.Mvvm.DataAnnotations;
 using DevExpress.Mvvm.POCO;
 using DevExpress.XtraReports;
 using ISoft.Mvvm.Extentions;
@@ -131,8 +131,6 @@ namespace ISoft.Wpf.RichReports.ViewModels
         private async Task<bool> LoadAsync(CancellationToken ct)
         {
             var wizard = ParentViewModel;
-            var report = wizard.Report;
-
             var validation = await wizard.GetImportingService().ValidatePackageAsync(FilePath, ct);
 
             if (!validation.IsValid)
@@ -229,8 +227,8 @@ namespace ISoft.Wpf.RichReports.ViewModels
 
         protected override bool TryNext()
         {
-            var storage = ParentViewModel.Report.CalculatedFieldStorage;
-            if (storage == null) return true;
+            var model = ParentViewModel.Model;
+            if (model == null) return true;
 
             foreach (var field in Fields)
             {
@@ -243,7 +241,7 @@ namespace ISoft.Wpf.RichReports.ViewModels
                 }
 
                 if ((field.Action == RichReportCalculatedFieldImportAction.Import || field.Action == RichReportCalculatedFieldImportAction.Rename) &&
-                    storage.IsDuplicateDisplayName(field.Conflict.PackageField?.Id, displayName))
+                    model.IsDuplicateCalculatedFieldDisplayName(field.Conflict.PackageField?.Id, displayName))
                 {
                     NotificationManagerHelper.ShowError(RichFieldDisplayErrors.FieldDisplayNameDuplicate);
                     return false;
@@ -289,7 +287,7 @@ namespace ISoft.Wpf.RichReports.ViewModels
             if (package is null || analysis is null)
                 return [];
 
-            var reportFields = wizard.Report?.CalculatedFieldStorage.GetCalculatedFields()?.ToList() ?? [];
+            var reportFields = wizard.Model?.GetCalculatedFields()?.ToList() ?? [];
             var packageFields = SelectPackageFields(
                 wizard.OptionsPage.ImportMode, package, analysis);
 
@@ -368,7 +366,7 @@ namespace ISoft.Wpf.RichReports.ViewModels
             if (result is not null)
             {
                 Close();
-                wizard.Owner.ImportAsync(result.Template);
+                await wizard.ImportAsync(result.Template);
             }
         }
     }
@@ -386,9 +384,18 @@ namespace ISoft.Wpf.RichReports.ViewModels
         public RichReportTemplateImportCalculatedFieldsOptionsPage CalculatedFieldsPage { get; }
         public RichReportTemplateImportProcessPage ProcessPage { get; }
 
-        internal IRichReportTemplateImportOwner Owner { get; private set; }
+        internal IRichReportTemplateImportOwner LegacyOwner { get; private set; }
 
-        internal IRichReport Report => Owner.Report;
+        internal IRichReportDocumentTemplateImportOwner DocumentOwner { get; private set; }
+
+        internal IRichReportModel Model => DocumentOwner?.Model;
+
+        internal IRichReportDocument Document => DocumentOwner?.Document;
+
+        internal Task ImportAsync(IRichReportTemplate template)
+            => DocumentOwner != null
+                ? DocumentOwner.ImportAsync(template)
+                : LegacyOwner.ImportAsync(template);
 
         // ---- shared wizard state ----
         //internal RichReportTemplatePackage Package { get; set; }
@@ -399,9 +406,13 @@ namespace ISoft.Wpf.RichReports.ViewModels
 
         internal RichTemplateIdentityPolicy IdentityPolicy { get; set; } = RichTemplateIdentityPolicy.RegenerateIdAndRename;
 
-        internal T GetReportRequiredService<T>() where T : class => Report.GetRequiredService<T>();
+        internal IRichReportTemplateImportingService GetImportingService()
+        {
+            if (Document != null)
+                return Document.GetRequiredService<IRichReportTemplateImportingService>();
 
-        internal IRichReportTemplateImportingService GetImportingService() => GetReportRequiredService<IRichReportTemplateImportingService>();
+            return LegacyOwner.Report.GetRequiredService<IRichReportTemplateImportingService>();
+        }
 
         protected override List<object> CreatePagesSource() =>
             [OptionsPage, CalculatedFieldsPage, ProcessPage];
@@ -409,7 +420,16 @@ namespace ISoft.Wpf.RichReports.ViewModels
         protected override void OnParameterChanged(object parameter)
         {
             base.OnParameterChanged(parameter);
-            Owner = ArgumentGuardHelper.ArgumentNotNullMatchType<IRichReportTemplateImportOwner>(parameter);
+            if (parameter is IRichReportDocumentTemplateImportOwner documentOwner)
+            {
+                DocumentOwner = documentOwner;
+                LegacyOwner = null;
+            }
+            else
+            {
+                LegacyOwner = ArgumentGuardHelper.ArgumentNotNullMatchType<IRichReportTemplateImportOwner>(parameter);
+                DocumentOwner = null;
+            }
         }
     }
 }

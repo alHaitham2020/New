@@ -16,6 +16,14 @@ namespace ISoft.Wpf.RichReports.Controls
 
         new IXpfRichReport Report { get; }
 
+        /// <summary>Shared model used by the document-based designer path.</summary>
+        IXpfRichReportModel Model { get; }
+
+        /// <summary>Active document owned by the current designer session.</summary>
+        ISoft.RichReports.Models.Reports.IRichReportDocument Document { get; }
+
+        XpfRichReportDesignerDocumentSession DocumentSession { get; }
+
         bool AutoUpdateWindowTitle { get; }
 
         string DefaultNewTemplateName { get; internal set; }

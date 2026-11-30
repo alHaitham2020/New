@@ -50,8 +50,8 @@
             
             <dxlc:GroupBox Header="أنماط الطباعة" Padding="2">
                 <Isoftui:BusyIndicatorContentControl 
-                           Loaded="{DXEvent 'Report.StoreTemplatesSource.LoadIfNotLoaded()'}"
-                           IsBusy="{DXBinding 'Report.StoreTemplatesSource.Source.IsBusy'}" 
+                           Loaded="{DXEvent 'TemplatesSource.LoadIfNotLoaded()'}"
+                           IsBusy="{DXBinding 'TemplatesSource.Source.IsBusy'}" 
                            ShowBusyText="True"
                            IndicatorVerticalAlignment="Center"
                            VerticalContentAlignment="Stretch"
@@ -60,7 +60,7 @@
                            MinWidth="150"
                            MinHeight="150">
                     <dxe:ListBoxEdit x:Name="tempListbox"
-                                     ItemsSource="{DXBinding 'Report.StoreTemplatesSource.Source.DataSource'}"
+                                     ItemsSource="{DXBinding 'TemplatesSource.Source.DataSource'}"
                                      EditValue="{Binding SelectedTemplateItemKey,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
                                      DisplayMember="Name"
                                      ValueMember="Id"

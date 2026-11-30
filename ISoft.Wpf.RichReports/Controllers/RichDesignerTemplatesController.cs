@@ -1,10 +1,11 @@
-﻿using ISoft.Mvvm.Extentions;
+using ISoft.Mvvm.Extentions;
 using ISoft.Mvvm.Helpers;
 using ISoft.Printing.Core.Helpers;
 using ISoft.RichEdit.Services.Abstractions;
 using ISoft.RichReports.Abstractions.Editor;
 using ISoft.RichReports.Constants;
 using ISoft.RichReports.Core.Exceptions;
+using ISoft.RichReports.Core.Abstractions.Printing;
 using ISoft.RichReports.Core.Templates.Models;
 using ISoft.RichReports.Helpers;
 using ISoft.RichReports.Models;
@@ -24,21 +25,38 @@ using System.Threading.Tasks;
 
 namespace ISoft.Wpf.RichReports.Controllers
 {
-    internal class RichDesignerTemplatesController : IRichReportTemplateImportOwner
+    internal class RichDesignerTemplatesController : IRichReportTemplateImportOwner, IRichReportDocumentTemplateImportOwner
     {
         private readonly OperationLocker _loadTemplateLocker = new();
-        private readonly IRichReportDesignerControl _designer;
+        private readonly IRichReportDocumentDesignerControl _designer;
+        private readonly IRichReportDesignerControl _legacyDesigner;
 
-        public RichDesignerTemplatesController(IRichReportDesignerControl designer)
+        public RichDesignerTemplatesController(IRichReportDocumentDesignerControl designer)
+            : this(designer, designer as IRichReportDesignerControl)
+        {
+        }
+
+        internal RichDesignerTemplatesController(
+            IRichReportDocumentDesignerControl designer,
+            IRichReportDesignerControl legacyDesigner)
         {
             _designer = designer ?? throw new ArgumentNullException(nameof(designer));
+            _legacyDesigner = legacyDesigner;
         }
 
         #region Properties
 
         private IRichReportDesignerInnerEditor Editor => _designer.InnerEditor;
 
-        private IXpfRichReport Report => _designer.Report;
+        private IXpfRichReport Report => _legacyDesigner?.Report;
+
+        private IXpfRichReportModel Model => _designer.Model as IXpfRichReportModel;
+
+        private bool UsesDocumentModel => Model != null && _designer.DocumentSession != null;
+
+        private ISoft.RichReports.Core.Abstractions.Storage.IRichReportTemplateStorage TemplateStorage
+            => UsesDocumentModel ? Model.TemplateStorage : Report.TemplateStorage;
+
 
         /// <summary>Gets the current active template.</summary>
         public IRichReportTemplate ActiveTemplate => _designer.ActiveReportTemplate;
@@ -48,32 +66,38 @@ namespace ISoft.Wpf.RichReports.Controllers
 
         IRichReport IRichReportTemplateImportOwner.Report => Report;
 
+        IRichReportModel IRichReportDocumentTemplateImportOwner.Model => Model;
+
+        IRichReportDocument IRichReportDocumentTemplateImportOwner.Document => _designer.Document;
+
         #endregion
 
         #region Commands
 
         internal Task NewAsync() => RunSafeAsync(() =>
-            CreateAndOpenAsync(Report.TemplateStorage.CreateNewAsync));
+            CreateAndOpenAsync(() => TemplateStorage.CreateNewAsync()));
 
         internal bool CanNew()
-            => CheckReport(x => x.PermissionInfo.AllowCreateNewTemplate);
+            => CheckPermission(x => x.AllowCreateNewTemplate);
 
         internal Task OpenAsync(IRichReportTemplatePreviewItem item) => RunSafeAsync(() =>
-            CreateAndOpenAsync(() => Report.GetRequiredService<IRichReportTemplateLoadService>().LoadAsync(item.Id)));
+            CreateAndOpenAsync(() => UsesDocumentModel
+                ? Model.TemplateStorage.LoadAsync(item.Id)
+                : Report.GetRequiredService<IRichReportTemplateLoadService>().LoadAsync(item.Id)));
 
         internal bool CanOpen(IRichReportTemplatePreviewItem item)
-            => item != null && CheckReport(x => x.PermissionInfo.AllowModefiyTemplate);
+            => item != null && CheckPermission(x => x.AllowModefiyTemplate);
 
         internal Task OpenDefaultAsync(IRichReportTemplatePreviewItem item) => RunSafeAsync(() =>
-            CreateAndOpenAsync(() => Report.TemplateStorage.CreateNewAsync(item.Content)));
+            CreateAndOpenAsync(() => TemplateStorage.CreateNewAsync(item.Content)));
 
         internal bool CanOpenDefault(IRichReportTemplatePreviewItem item)
-            => item != null && CheckReport(x => x.PermissionInfo.AllowCreateNewTemplate);
+            => item != null && CheckPermission(x => x.AllowCreateNewTemplate);
 
         internal Task SaveAsync() => RunSafeAsync(SaveCoreAsync);
 
         internal bool CanSave()
-            => CheckReport(x => x.PermissionInfo.AllowModefiyTemplate && HasChanges());
+            => CheckPermission(x => x.AllowModefiyTemplate) && HasChanges();
 
         internal Task SaveAsAsync(string name)
         {
@@ -81,13 +105,13 @@ namespace ISoft.Wpf.RichReports.Controllers
             {
                 return MainSplashScreenManagerHelper.SaveWithWaitIndicatorAsync(async () =>
                 {
-                    if (await Report.TemplateStorage.IsDuplicateAsync(name))
+                    if (await TemplateStorage.IsDuplicateAsync(name))
                     {
                         NotificationManagerHelper.ShowError(RichReportConstants.TemplateNameDuplicated);
                         return;
                     }
 
-                    var saved = await SaveTemplateCoreAsync(t => Report.TemplateStorage.SaveAsAsync(t, name));
+                    var saved = await SaveTemplateCoreAsync(t => TemplateStorage.SaveAsAsync(t, name));
                     if (saved)
                     {
                         _designer.BackstageManager.ShowHideBackstageView(false);
@@ -99,7 +123,7 @@ namespace ISoft.Wpf.RichReports.Controllers
         internal bool CanSaveAs(string name)
             => HasTemplate
                && !string.IsNullOrWhiteSpace(name)
-               && CheckReport(x => x.PermissionInfo.AllowCreateNewTemplate);
+               && CheckPermission(x => x.AllowCreateNewTemplate);
 
         internal async Task Export()
         {
@@ -109,7 +133,10 @@ namespace ISoft.Wpf.RichReports.Controllers
                 try
                 {
                     var template = GenerateEffectedTemplate();
-                    var isExported = await Report.GetService<IRichReportTemplateExportingService>().ShowExportDialogAsync(template);
+                    var exportingService = UsesDocumentModel
+                        ? _designer.Document.GetService<IRichReportTemplateExportingService>()
+                        : Report.GetService<IRichReportTemplateExportingService>();
+                    var isExported = await exportingService.ShowExportDialogAsync(template);
                     if (isExported)
                     {
                         NotificationManagerHelper.ShowSuccess(RichReportConstants.TemplateSucessfulyExported);
@@ -126,7 +153,7 @@ namespace ISoft.Wpf.RichReports.Controllers
         }
 
         internal bool CanExport()
-            => CheckReport(x => x.PermissionInfo.AllowExportTemplete && HasTemplate);
+            => CheckPermission(x => x.AllowExportTemplete) && HasTemplate;
 
         internal Task ImportAsync()
         {
@@ -134,12 +161,16 @@ namespace ISoft.Wpf.RichReports.Controllers
             {
                 if (!await TrySaveUnsavedChangesAsync()) return;
 
-                Report.ShowTemplateImportDialog(this);
+                if (UsesDocumentModel)
+                    ISoft.Wpf.RichReports.Helpers.XpfRichReportHelper.ShowReportImportTemplateWizardDocument(
+                        (IRichReportDocumentTemplateImportOwner)this);
+                else
+                    Report.ShowTemplateImportDialog(this);
             });
         }
 
         internal bool CanImport()
-            => CheckReport(x => x.PermissionInfo.AllowImportTemplete && HasTemplate);
+            => CheckPermission(x => x.AllowImportTemplete) && HasTemplate;
 
         internal Task ShowPrintPreviewAsync()
         {
@@ -148,11 +179,22 @@ namespace ISoft.Wpf.RichReports.Controllers
                 var template = GetPreviewTemplate();
                 if (template == null) return;
 
+                if (UsesDocumentModel)
+                {
+                    var printingService = _designer.Document.GetService<IRichReportPrintingService>();
+                    if (printingService == null)
+                        throw new InvalidOperationException("The active document does not provide a printing service.");
+
+                    await printingService.ShowPrintPreviewAsync(template, template.GetPreviewTitle());
+                    return;
+                }
+
                 await Report.ShowPrintPreviewAsync(template);
             });
         }
 
-        internal bool CanShowPreview() => HasTemplate;
+        internal bool CanShowPreview()
+            => HasTemplate && (!UsesDocumentModel || _designer.Document.GetService<IRichReportPrintingService>() != null);
 
         #endregion
 
@@ -184,11 +226,10 @@ namespace ISoft.Wpf.RichReports.Controllers
                 }
 
                 var saved = false;
-                await _designer
-                       .GetService<IRichEditWaitIndicationService>()
+                await GetService<IRichEditWaitIndicationService>()
                        .ShowWaitIndicatorAsync(async () =>
                         {
-                            saved = await SaveTemplateCoreAsync(t => Report.TemplateStorage.SaveAsync(t));
+                            saved = await SaveTemplateCoreAsync(t => TemplateStorage.SaveAsync(t));
                             if (saved)
                             {
                                 _designer.BackstageManager.ShowHideBackstageView(false);
@@ -217,7 +258,10 @@ namespace ISoft.Wpf.RichReports.Controllers
                     return;
                 }
 
-                OpenCore(template, notifyChanged);
+                if (UsesDocumentModel)
+                    await OpenDocumentTemplateAsync(template, notifyChanged);
+                else
+                    OpenCore(template, notifyChanged);
 
                 //await _designer
                 //      .GetService<IRichEditWaitIndicationService>()
@@ -240,6 +284,28 @@ namespace ISoft.Wpf.RichReports.Controllers
             catch (Exception ex)
             {
                 OnException(ex);
+            }
+        }
+
+        private async Task OpenDocumentTemplateAsync(IRichReportTemplate template, bool notifyChanged = false)
+        {
+            try
+            {
+                if (template == null)
+                {
+                    NotificationManagerHelper.ShowError(RichReportConstants.TemplateNotFoundState);
+                    return;
+                }
+
+                await _designer.DocumentSession.OpenAsync(template);
+                // The session change handler loads the same template content into the visual
+                // RichEdit editor and updates the active-template binding.
+                UpdateChangeState(notifyChanged);
+                _designer.BackstageManager.ShowHideBackstageView(false);
+            }
+            catch (Exception ex)
+            {
+                OnException(new RichOperationException($"Error opening template: {template?.Name}", ex));
             }
         }
 
@@ -270,8 +336,11 @@ namespace ISoft.Wpf.RichReports.Controllers
             if (id.IsNullOrEmpty())
                 throw new InvalidOperationException("designer ActiveTemplate can't be null");
 
-            return !Report.TemplateStorage.Exists(id);
+            return !TemplateStorage.Exists(id);
         }
+
+        private T GetService<T>() where T : class
+            => _designer.Document?.GetService<T>() ?? _legacyDesigner?.GetService<T>();
 
         private void OnException(Exception ex) => _designer.HandleException(ex);
 
@@ -313,7 +382,12 @@ namespace ISoft.Wpf.RichReports.Controllers
                 OnTemplateSaved(result.Value.Template, result.Value.IsNew);
 
                 if (result.Value.IsNew)
-                    LoadTemplateCore(result.Value.Template);
+                {
+                    if (UsesDocumentModel)
+                        await OpenDocumentTemplateAsync(result.Value.Template);
+                    else
+                        LoadTemplateCore(result.Value.Template);
+                }
 
                 return true;
             }
@@ -368,8 +442,12 @@ namespace ISoft.Wpf.RichReports.Controllers
             => template.UpdateThumbnail(Editor.GetDocumentThumbnail());
 
         private void SaveTemplateProperties(IRichReportTemplate template)
-            => _designer.GetService<IRichEditDocumentPropertiesManagerService>()
-                        .UpdateDesignProperties(Editor.Document.DocumentProperties, template);
+        {
+            var service = UsesDocumentModel
+                ? _designer.Document.GetService<IRichEditDocumentPropertiesManagerService>()
+                : GetService<IRichEditDocumentPropertiesManagerService>();
+            service.UpdateDesignProperties(Editor.Document.DocumentProperties, template);
+        }
 
         private void CommitChanges() => UpdateChangeState(false);
 
@@ -389,6 +467,14 @@ namespace ISoft.Wpf.RichReports.Controllers
 
         private bool CheckReport(Func<IXpfRichReport, bool> check)
             => Report.ReturnValueOrDefault(check, false);
+
+        private bool CheckPermission(Func<IRichReportPrintPermissionInfo, bool> check)
+        {
+            if (UsesDocumentModel)
+                return Model.PermissionInfo != null && check(Model.PermissionInfo);
+
+            return Report != null && Report.PermissionInfo != null && check(Report.PermissionInfo);
+        }
 
         private void RunSafe(Action action)
         {
@@ -421,6 +507,12 @@ namespace ISoft.Wpf.RichReports.Controllers
         {
             _designer.RefreshDisplayFields();
             OpenCore(template, true);
+        }
+
+        async Task IRichReportDocumentTemplateImportOwner.ImportAsync(IRichReportTemplate template)
+        {
+            _designer.RefreshDisplayFields();
+            await OpenDocumentTemplateAsync(template, true);
         }
         #endregion
     }

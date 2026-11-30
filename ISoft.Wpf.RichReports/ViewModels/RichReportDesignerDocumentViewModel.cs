@@ -1,4 +1,4 @@
-﻿using ISoft.Mvvm.Extentions;
+using ISoft.Mvvm.Extentions;
 using ISoft.Mvvm.ViewModel.Common;
 using ISoft.Utils.Extentions;
 using ISoft.Utils.Helpers;
@@ -13,13 +13,23 @@ namespace ISoft.Wpf.RichReports.ViewModels
         #region Propties
         public virtual IXpfRichReport Report { get; protected set; }
 
+        /// <summary>Session owned by this designer window. Null for the legacy report path.</summary>
+        public virtual XpfRichReportDesignerDocumentSession DocumentSession { get; protected set; }
+
+        public IXpfRichReportModel Model => DocumentSession?.Model;
+
         private IRichReportDesignerControlService DesignerService => this.GetLocalRequiredService<IRichReportDesignerControlService>();
 
         #endregion
 
         public RichReportDesignerDocumentViewModel(IXpfRichReport report)
         {
-            Report = report;
+            Report = report ?? throw new ArgumentNullException(nameof(report));
+        }
+
+        public RichReportDesignerDocumentViewModel(XpfRichReportDesignerDocumentSession documentSession)
+        {
+            DocumentSession = documentSession ?? throw new ArgumentNullException(nameof(documentSession));
         }
 
         #region Ovverieds
@@ -40,6 +50,11 @@ namespace ISoft.Wpf.RichReports.ViewModels
             catch(Exception ex)
             {
                 RunTimeLogger.CurrentLogger.LogException(ex);
+            }
+            finally
+            {
+                // The window owns the session; the session owns its active document.
+                DocumentSession?.Dispose();
             }
         }
 

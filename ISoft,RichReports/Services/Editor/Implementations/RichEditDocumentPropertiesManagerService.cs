@@ -13,30 +13,38 @@ namespace ISoft.RichReports.Services.Editor.Implementations
     public class RichEditDocumentPropertiesManagerService : IRichEditDocumentPropertiesManagerService
     {
         private readonly IRichReport _report;
+        private readonly IRichReportDocument _document;
 
         public RichEditDocumentPropertiesManagerService(IRichReport report)
         {
-            _report = report;
+            _report = report ?? throw new ArgumentNullException(nameof(report));
         }
+
+        public RichEditDocumentPropertiesManagerService(IRichReportDocument document)
+        {
+            _document = document ?? throw new ArgumentNullException(nameof(document));
+        }
+
+        private IReportInfo ReportInfo => _document != null ? _document.Model.ReportInfo : _report.ReportInfo;
+        private IRichReportProperties ReportProperties => _document != null ? _document.Model.Properties : _report.Properties;
+        private IRichDocumentProperties DocumentProperties => _document != null ? _document.DocumentProperties : _report.DocumentProperties;
 
         public string GetDisplayName(RichDocumentPropertyId id)
         {
-            return _report
-                     .DocumentProperties
+            return DocumentProperties
                      .GetProperty(id)?.DisplayName ?? null;
         }
 
         public string GetDisplayName(string name)
         {
-            return _report
-                     .DocumentProperties
+            return DocumentProperties
                      .GetProperty(name)?.DisplayName ?? null;
         }
 
         public virtual void UpdatePreviewProperties(DocumentProperties properties, object template)
         {
-            properties.Subject = _report.ReportInfo.Name;
-            properties.Title = _report.ReportInfo.Title;
+            properties.Subject = ReportInfo.Name;
+            properties.Title = ReportInfo.Title;
             properties.LastPrinted = DateTime.Now;
 
             template.CastToOrThrow<IRichReportTemplate>().DoIfNotNull(t =>
@@ -49,11 +57,11 @@ namespace ISoft.RichReports.Services.Editor.Implementations
 
         public virtual void UpdateDesignProperties(DocumentProperties properties, object template)
         {
-            properties.Subject = _report.ReportInfo.Name;
-            properties.Title = _report.ReportInfo.Title;
-            properties.Application = _report.Properties.AppInfo.AppName;
-            properties.AppVersion = _report.Properties.AppInfo.AppVersion;
-            properties.LastModifiedBy = _report.Properties.UserName;
+            properties.Subject = ReportInfo.Name;
+            properties.Title = ReportInfo.Title;
+            properties.Application = ReportProperties.AppInfo.AppName;
+            properties.AppVersion = ReportProperties.AppInfo.AppVersion;
+            properties.LastModifiedBy = ReportProperties.UserName;
             properties.Category = RichReportConstants.RichReportTemplateCategory;
             properties.Modified = DateTime.Now;
             

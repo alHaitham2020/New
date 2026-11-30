@@ -56,6 +56,41 @@ namespace ISoft.RichReports.Designer
             return groups.ToArray();
         }
 
+        public async Task<IRichDisplayFieldGroup[]> BuildAsync(IRichReportModel model, IRichReportDocument document)
+            => await Task.Run(() => Build(model, document));
+
+        public IRichDisplayFieldGroup[] Build(IRichReportModel model, IRichReportDocument document)
+        {
+            ArgumentGuardHelper.ArgumentNotNull(model, nameof(model));
+            ArgumentGuardHelper.ArgumentNotNull(document, nameof(document));
+
+            if (!ReferenceEquals(document.Model, model))
+                throw new ArgumentException("The active document belongs to a different report model.", nameof(document));
+
+            var groups = new List<RichDisplayFieldGroup>();
+
+            if (document.TryGetService<IRichEditFieldsManagerService>(out var service))
+                groups.Add(_factory.CreateSystemFieldGroup(service));
+
+            if (document.DocumentProperties.HasProprties)
+                groups.Add(_factory.CreateDocumentFieldsGroup(document.DocumentProperties));
+
+            if (document.DocumentCustomProperties.HasProprties)
+                groups.Add(_factory.CreateCustomFieldsGroup(document.DocumentCustomProperties));
+
+            if (document.DocumentVariablesProperties.HasProprties)
+                groups.Add(_factory.CreateVariableFieldsGroup(document.DocumentVariablesProperties));
+
+            if (document.CalculatedFieldProperties.HasProprties)
+                groups.Add(_factory.CreateCalculatedFieldsGroup(document.CalculatedFieldProperties));
+
+            if (model.DataFields.HasDataGroups)
+                groups.AddRange(_factory.CreateDataFieldGroups(model.DataFields));
+
+            groups.ApplyDistinctColorFamilies();
+            return groups.ToArray();
+        }
+
         public RichDisplayFieldGroup CreateCalculatedFieldsGroup(IRichCalculatedFieldProperties properties)
         {
             ArgumentGuardHelper.ArgumentNotNull(properties, nameof(properties));
