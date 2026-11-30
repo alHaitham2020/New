@@ -1,4 +1,9 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Services
+﻿using DevExpress.Xpf.RichEdit;
+using DevExpress.XtraRichEdit;
+using ISoft.Mvvm.Helpers;
+using System;
+
+namespace ISoft.Wpf.RichReports.Editor.Services
 {
     public class RichEditExceptionsHandlerService
     {

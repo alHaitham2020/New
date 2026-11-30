@@ -1,4 +1,7 @@
-﻿using System;
+﻿using DevExpress.Office.History;
+using DevExpress.Utils;
+using DevExpress.XtraRichEdit.Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 

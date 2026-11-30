@@ -1,9 +1,9 @@
-﻿using ISoft_RichReports.Editor.Services.Abstractions;
+﻿using ISoft.RichReports.Editor.Services.Abstractions;
 using System;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace ISoft_RichReports.Editor.Preview
+namespace ISoft.RichReports.Editor.Preview
 {
     /// <summary>
     /// Main template processor that coordinates all services

@@ -1,4 +1,9 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using ISoft.RichReports.Abstractions.Editor;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class RichPrintPreviewCommand : PrintPreviewCommand
     {
@@ -7,20 +12,18 @@
 
         }
 
-        public new IRichEditorControl Control => base.Control as IRichEditorControl;
+        public new IRichReportDesignerEditor Control => base.Control as IRichReportDesignerEditor;
 
         protected override void ExecuteCore()
         {
             CheckExecutedAtUIThread();
-            Control.ShowPreviewAsync();
-
-            //_designerControl.ActualCommands.ShowPreviewCommand.TryExecuteCommand(null);
+            Control.Designer.ShowPreviewAsync();
         }
 
         protected override void UpdateUIStateCore(ICommandUIState state)
         {
             CheckExecutedAtUIThread();
-            ApplyCommandsRestriction(state, Options.Behavior.Printing, Control.IsPrintingAvailable && Control.IsPrintPreviewAvailable && Control.CanShowPreview());
+            ApplyCommandsRestriction(state, Options.Behavior.Printing, Control.IsPrintingAvailable && Control.IsPrintPreviewAvailable && Control.Designer.CanShowPreview());
         }
     }
 }

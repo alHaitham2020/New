@@ -1,4 +1,9 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.RichEdit.Fields.Instructions;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class ChangeFieldImageWidthCommand : ChangeFieldSwitchValueImageDimensionCommandBase<int?>
     {

@@ -1,4 +1,15 @@
-﻿namespace ISoft.Wpf.RichReports.ViewModels
+﻿using DevExpress.Mvvm.DataAnnotations;
+using DevExpress.XtraPrinting;
+using DevExpress.XtraReports.UI;
+using ISoft.Mvvm.ViewModel.Common;
+using ISoft.RichReports.Helpers;
+using ISoft.Utils.Extentions;
+using ISoft.Utils.Helpers;
+using ISoft.Wpf.RichReports.Models;
+using System;
+using System.Threading.Tasks;
+
+namespace ISoft.Wpf.RichReports.ViewModels
 {
     /// <summary>
     /// ViewModel for template selection dialog
@@ -19,6 +30,7 @@
         {
             try
             {
+                Close();
                 await Report.NewTemplateAsync();
             }
             catch (Exception ex)
@@ -36,7 +48,8 @@
         {
             try
             {
-                await Report.CloneAsync(SelectedTemplateItemKey);
+                Close();
+                await Report.CloneTemplateAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -54,6 +67,7 @@
         {
             try
             {
+                Close();
                 await Report.EditTemplateAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
@@ -67,7 +81,7 @@
         {
             try
             {
-                await Report.PrintAsync(SelectedTemplateItemKey);
+                await Report.ShowPrintDialogAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -93,7 +107,7 @@
         {
             try
             {
-                await Report.ShowPreviewAsync(SelectedTemplateItemKey);
+                await Report.ShowPrintPreviewAsync(SelectedTemplateItemKey);
             }
             catch (Exception ex)
             {
@@ -139,6 +153,7 @@
         {
             return !SelectedTemplateItemKey.IsNullOrEmpty();
         }
+
         #endregion
     }
 }

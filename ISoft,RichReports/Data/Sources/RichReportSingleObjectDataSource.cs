@@ -1,8 +1,8 @@
-﻿using ISoft_RichReports.Data.Fields;
+﻿using ISoft.RichReports.Data.Fields;
 using System;
 using System.Collections;
 
-namespace ISoft_RichReports.Data.Sources
+namespace ISoft.RichReports.Data.Sources
 {
     public sealed class RichReportSingleObjectDataSource : RichReportListDataSource
     {

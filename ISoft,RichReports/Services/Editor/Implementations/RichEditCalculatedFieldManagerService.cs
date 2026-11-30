@@ -1,8 +1,10 @@
-﻿using ISoft.RichReports.Models.Reports;
+﻿using ISoft.RichEdit.RichProperties;
+using ISoft.RichEdit.Services.Abstractions;
+using ISoft.RichReports.Models.Reports;
 
 namespace ISoft.RichReports.Services.Editor.Implementations
 {
-    public class RichEditCalculatedFieldManagerService : IRichEditCalculatedFieldManagerService
+    public class RichEditCalculatedFieldManagerService : IRichEditCalculatedFieldPropertiesManagerService
     {
         private readonly IRichReport _report;
 
@@ -11,7 +13,7 @@ namespace ISoft.RichReports.Services.Editor.Implementations
             _report = report;
         }
 
-        public IRichCalculatedFieldProperties CalculatedFieldProperties => _report.CalculatedFieldProperties;
+        public IRichCalculatedFieldProperties Properties => _report.CalculatedFieldProperties;
 
         public string GetFieldDisplayName(string fieldName)
         {

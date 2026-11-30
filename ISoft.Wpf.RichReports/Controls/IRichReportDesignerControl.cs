@@ -1,4 +1,11 @@
-﻿using System.Windows;
+﻿using ISoft.Mvvm.Native;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.RichReports.Designer;
+using ISoft.Wpf.RichReports.Controls.Backstage;
+using ISoft.Wpf.RichReports.Models;
+using System;
+using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace ISoft.Wpf.RichReports.Controls
@@ -9,8 +16,6 @@ namespace ISoft.Wpf.RichReports.Controls
 
         new IXpfRichReport Report { get; }
 
-        IRichReportTemplate ActiveReportTemplate { get; }
-
         bool AutoUpdateWindowTitle { get; }
 
         string DefaultNewTemplateName { get; internal set; }
@@ -18,6 +23,8 @@ namespace ISoft.Wpf.RichReports.Controls
         RichReportDesignerCommands ActualCommands { get; }
 
         bool IsRightToLeft { get; }
+
+        internal void RefreshDisplayFields();
 
         void ExecuteWithDispatcher(Action action, DispatcherPriority priority);
 

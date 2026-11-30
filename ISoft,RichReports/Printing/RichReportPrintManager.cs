@@ -1,4 +1,11 @@
-﻿using ISoft.RichReports.Models.Reports;
+﻿using DevExpress.XtraPrinting;
+using ISoft.RichEdit.Abstractions;
+using ISoft.RichEdit.Preview;
+using ISoft.RichEdit.Services.Abstractions;
+using ISoft.RichReports.Constants;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.RichReports.Models.Reports;
+using ISoft.Utils.Helpers;
 using System;
 using System.Threading.Tasks;
 
@@ -7,10 +14,12 @@ namespace ISoft.RichReports.Printing
     public class RichReportPrintManager : IRichReportPrintManager
     {
         private readonly IRichReport _report;
+        private readonly IRichDocumentPreviewServerFactory _previewServerFactory;
 
-        public RichReportPrintManager(IRichReport report)
+        public RichReportPrintManager(IRichReport report, IRichDocumentPreviewServerFactory previewServerFactory)
         {
             _report = report ?? throw new ArgumentNullException(nameof(report));
+            _previewServerFactory = previewServerFactory ?? throw new ArgumentNullException(nameof(previewServerFactory));
         }
 
         public async Task ShowPrintPreviewAsync(IRichReportTemplate templateSource, string title = null)
@@ -18,7 +27,7 @@ namespace ISoft.RichReports.Printing
             await ExecutePrintOperationAsync(
                 templateSource,
                 async server => server.ShowPrintPreview(title),
-                "جاري تجهيز المعاينة ...");
+                RichReportConstants.PrintingPreview);
         }
 
         public async Task ShowPrintDialogAsync(IRichReportTemplate templateSource)
@@ -26,7 +35,7 @@ namespace ISoft.RichReports.Printing
             await ExecutePrintOperationAsync(
                 templateSource,
                 server => server.ShowPrintDialog(),
-                "جاري تجهيز مربع حوار الطباعة ..."
+                RichReportConstants.PrintingDialog
             );
         }
 
@@ -35,7 +44,7 @@ namespace ISoft.RichReports.Printing
             await ExecutePrintOperationAsync(
                 templateSource,
                 server => server.Print(),
-                "جاري الطباعة ..."
+                RichReportConstants.Printing
             );
         }
 
@@ -44,32 +53,33 @@ namespace ISoft.RichReports.Printing
             await ExecutePrintOperationAsync(
                 templateSource,
                 server => server.Export(format, defaultFileName),
-                "جاري التصدير ..."
+                RichReportConstants.Exporting
             );
         }
 
         private async Task ExecutePrintOperationAsync(
-            IRichReportTemplate templateSource,
+            IRichReportTemplate template,
             Action<IRichDocumentPreviewServer> operation,
             string initialMessage)
         {
-            ArgumentGuardHelper.ArgumentNotNull(templateSource, nameof(templateSource));
+            ArgumentGuardHelper.ArgumentNotNull(template, nameof(template));
 
             object dataSource = _report.DataSource?.Data;
             ArgumentGuardHelper.ArgumentNotNull(dataSource, nameof(dataSource));
 
-            var waitIndicationService = _report.GetService<IRichWaitIndicationService>();
+            var templateSource = RichDocumentTemplateSource.Create(template, template.Content);
+            var waitIndicationService = _report.GetService<IRichEditWaitIndicationService>();
 
             await waitIndicationService.BeginAsync(initialMessage);
 
             try
             {
-                using var server = RichDocumentPreviewServer.Create(_report);
+                using var server = _previewServerFactory.Create(_report);
 
-                await waitIndicationService.UpdateAsync("جاري تحميل نمط الطباعة ...");
+                await waitIndicationService.UpdateAsync(RichReportConstants.LoadPrintTemplateContent);
                 await server.LoadTemplateAsync(templateSource);
 
-                await waitIndicationService.UpdateAsync("جاري جلب البيانات ...");
+                await waitIndicationService.UpdateAsync(RichReportConstants.LoadReportData);
                 await server.FillDataAsync(dataSource);
                 await waitIndicationService.EndAsync();
 
@@ -80,11 +90,6 @@ namespace ISoft.RichReports.Printing
                 await waitIndicationService.EndAsync();
                 throw;
             }
-        }
-
-        public void Dispose()
-        {
-            
         }
     }
 }

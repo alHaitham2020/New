@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ISoft.Office.Images;
+using ISoft.Utils.DataAnnotations;
+using System;
 
 namespace ISoft.RichReports.Data.Annotations
 {

@@ -1,4 +1,7 @@
-﻿using ISoft.RichReports.Data.Fields;
+﻿using ISoft.Office.Images;
+using ISoft.RichEdit.Fields.Formatting;
+using ISoft.RichReports.Data.Fields;
+using ISoft.Utils.Enumrations;
 
 namespace ISoft.RichReports.Fields
 {
@@ -10,7 +13,7 @@ namespace ISoft.RichReports.Fields
 
         string DataMember { get; }
 
-        RichFieldFormat? FieldFormat { get; }
+        RichEditFieldFormat? FieldFormat { get; }
 
         object NullValue { get;}
 
@@ -19,6 +22,8 @@ namespace ISoft.RichReports.Fields
         DataTypeKind DataTypeKind { get; }
 
         ImageUriSchemeType ImageSchemeType { get; }
+
+        string FieldDataName { get; }
 
         bool IsDetailField { get; }
 

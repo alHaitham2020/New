@@ -1,4 +1,7 @@
-﻿using ISoft.Wpf.RichReports.Controls;
+﻿using DevExpress.Mvvm;
+using ISoft.Utils.Helpers;
+using ISoft.Wpf.RichReports.Controls;
+using System;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -9,7 +12,7 @@ namespace ISoft.Wpf.RichReports.Editor.Commands
         #region Fields
         public const int PendingRaiseCommandsCanExecuteChangedMilliseconds = 200;
 
-        private readonly XpfRichEditorControl control;
+        private readonly RichReportDesignerEditorControl control;
 
         private DispatcherTimer pendingTimer;
 
@@ -49,7 +52,7 @@ namespace ISoft.Wpf.RichReports.Editor.Commands
         #endregion
 
         #region Actions
-        public XpfRichCommandProvider(XpfRichEditorControl control)
+        public XpfRichCommandProvider(RichReportDesignerEditorControl control)
         {
             ArgumentGuardHelper.ArgumentNotNull(control, nameof(control));
             this.control = control;

@@ -1,9 +1,10 @@
-﻿using System;
+﻿using DevExpress.XtraPrinting;
+using ISoft.RichReports.Core.Templates.Models;
 using System.Threading.Tasks;
 
 namespace ISoft.RichReports.Printing
 {
-    public interface IRichReportPrintManager : IDisposable
+    public interface IRichReportPrintManager
     {
         Task PrintAsync(IRichReportTemplate templateSource);
 

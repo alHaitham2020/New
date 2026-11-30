@@ -1,32 +1,48 @@
-﻿using ISoft.RichReports.Data.Sources;
+﻿using ISoft.Printing.Shared.Data;
+using ISoft.RichEdit.RichProperties;
+using ISoft.RichReports.Core.Abstractions.Printing;
+using ISoft.RichReports.Core.Abstractions.Storage;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.RichReports.Data.Sources;
 using ISoft.RichReports.Models.Reports;
 
 namespace ISoft.RichReports.Context
 {
     public interface IRichReportContextBuilder
     {
-        IRichReportContext Build();
-
         IRichReportContextBuilder WithReportInfo(IReportInfo reportInfo);
 
-        IRichReportContextBuilder WithDataSource(IRichReportDataSource dataSource);
+        IRichReportContextBuilder WithDataSource(
+            IRichReportDataSource dataSource);
 
-        IRichReportContextBuilder WithDefaultTemplateInfoProvider(IRichDefaultTemplateInfoProvider provider);
+        IRichReportContextBuilder WithTemplateStorage(
+            IRichReportTemplateStorage storage);
 
-        IRichReportContextBuilder WithPermissionsInfo(IRichReportPrintPermissionInfo permissions);
+        IRichReportContextBuilder WithCalculatedFieldStorage(
+            IRichReportCalculatedFieldStorage storage);
 
-        IRichReportContextBuilder WithProperties(IRichReportProperties properties);
+        IRichReportContextBuilder WithTemplateInfoProvider(
+            IRichReportTemplateInfoProvider provider);
 
-        IRichReportContextBuilder WithCustomProperties(IRichDocumentCustomProperties properties);
+        IRichReportContextBuilder WithDefaultTemplateInfoProvider(
+            IRichDefaultTemplateInfoProvider provider);
 
-        IRichReportContextBuilder WithTemplateInfoProvider(IRichReportTemplateInfoProvider provider);
+        IRichReportContextBuilder WithPermissionsInfo(
+            IRichReportPrintPermissionInfo permissions);
 
-        IRichReportContextBuilder WithTemplateStorage(IRichReportTemplateStorage storage);
+        IRichReportContextBuilder WithProperties(
+            IRichReportProperties properties);
 
-        IRichReportContextBuilder WithDocumentProperties(IRichDocumentProperties documentProperties);
+        IRichReportContextBuilder WithDocumentProperties(
+            IRichDocumentProperties properties);
 
-        IRichReportContextBuilder WithVariableProperties(IRichDocumentVariablesProperties variableProperties);
+        IRichReportContextBuilder WithCustomProperties(
+            IRichDocumentCustomProperties properties);
 
-        IRichReportContextBuilder WithCalculatedFieldInfoProvider(IRichReportCalculatedFieldInfoProvider provider);
+        IRichReportContextBuilder WithVariableProperties(
+            IRichDocumentVariablesProperties properties);
+
+        IRichReportContext Build();
     }
+
 }

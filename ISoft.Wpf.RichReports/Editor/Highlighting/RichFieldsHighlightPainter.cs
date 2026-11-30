@@ -7,14 +7,14 @@
 //using ISoft.RichReportDesigner.Core.RichEdit;
 //using ISoft.RichReportDesigner.Core.RichEdit.Services;
 //using ISoft.RichReportDesigner.Core.RichEdit.Services.Implementation;
-//using ISoft.RichReportDesigner.UI.Controls;
+//using ISoft.Wpf.RichReports.Controls;
 //using ISoft.Utils.Helpers;
 //using System;
 //using System.Collections.Generic;
 //using System.Drawing;
 //using System.Linq;
 
-//namespace ISoft.RichReportDesigner.UI.RichEdit.Helpers
+//namespace ISoft.Wpf.RichReports.Editor.Helpers
 //{
 //    public sealed class RichHighlightInfo
 //    {

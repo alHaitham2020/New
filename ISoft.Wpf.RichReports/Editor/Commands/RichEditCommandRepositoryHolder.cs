@@ -1,4 +1,10 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using DevExpress.XtraRichEdit.Internal;
+using DevExpress.XtraRichEdit.Services.Implementation;
+using ISoft.Utils.Extentions;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class RichEditCommandRepositoryHolder : XpfRichEditCommandRepositoryHolder
     {

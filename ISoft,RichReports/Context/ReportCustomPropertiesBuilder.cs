@@ -1,4 +1,5 @@
-﻿using ISoft.RichReports.Localization;
+﻿using ISoft.RichEdit.RichProperties;
+using ISoft.RichReports.Localization;
 using ISoft.RichReports.Models.Reports;
 
 namespace ISoft.RichReports.Context
@@ -19,7 +20,7 @@ namespace ISoft.RichReports.Context
                 CreateProperty(RichReportStringId.ReportProperties_ServerName,nameof(IRichReportProperties.ServerName), reportProperties.ServerName),
                 CreateProperty(RichReportStringId.ReportProperties_DatabaseName,nameof(IRichReportProperties.DatabaseName), reportProperties.DatabaseName),
                 CreateProperty(RichReportStringId.ReportProperties_UserName,nameof(IRichReportProperties.UserName), reportProperties.UserName),
-                CreateProperty(RichReportStringId.ReportProperties_AppVersion,nameof(IRichReportProperties.AppVersion), reportProperties.AppVersion)
+                CreateProperty(RichReportStringId.ReportProperties_AppVersion,"AppVersion", reportProperties.AppInfo.AppVersion)
             };
 
             customProperties.AddProperties(properties);

@@ -1,11 +1,12 @@
-﻿using ISoft.RichReports.Data.Fields;
-using ISoft.RichReports.Fields;
+﻿using ISoft.RichReports.Fields;
+using ISoft.Utils.Drawing;
 using System;
 using System.Drawing;
+using System.Linq;
 
 namespace ISoft.RichReports.Designer.Fields
 {
-    public class RichDisplayFieldGroup : RichFieldGroupBase, IRichDisplayFieldGroup, IDrawingTextPaletteColorsOwner
+    public class RichDisplayFieldGroup : RichFieldGroupNodeBase, IRichDisplayFieldGroup, IDrawingTextPaletteColorsOwner
     {
         #region Fields
         private readonly RichDisplayFieldCollection _fields;
@@ -56,17 +57,6 @@ namespace ISoft.RichReports.Designer.Fields
         }
 
         #region Actions
-        public static RichDisplayFieldGroup FromDataGroup(IRichDataFieldGroup dataGroup, IRichDisplayFieldGroup parentGroup)
-        {
-            return new RichDisplayFieldGroup(
-                name: dataGroup.Name,
-                displayName: dataGroup.DisplayName,
-                path: dataGroup.Path,
-                groupCategory: RichFieldGroupCategory.DataFields,
-                dataType: dataGroup.DataType,
-                parentGroup: parentGroup,
-                isVisible: dataGroup.IsVisible);
-        }
 
         internal void AddField(IRichDisplayField field)
         {
@@ -82,154 +72,23 @@ namespace ISoft.RichReports.Designer.Fields
         {
             if (field == null) return;
 
-            _fields.RemoveByKey(field.FieldKey);
+            _fields.RemoveByKey(field.Path);
         }
 
-        internal void AddCalculatedPropertyField(IRichCalculatedFieldProperty property)
+        internal void EnsureInVisible()
         {
-            var displayField = CreatePropertyField(
-                 fieldType: RichEditFieldType.ExpEditCalculatedField,
-                 name: property.Name,
-                 displayName: property.DisplayName,
-                 dataType: property.PropertyType,
-                 imageUriSchemeType: null,
-                 format: property.Format,
-                 isVisible: property.IsVisible);
-
-            if (property.HasValidDataMember)
+            if (!_fields.Any(x => x.IsVisible))
             {
-                displayField.IsDetailField = true;
-                displayField.DataMember = property.DataMember;
+                IsVisible = false;
             }
-            else
+        }
+
+        internal void EnsureVisible()
+        {
+            if (_fields.Any(x => x.IsVisible))
             {
-                displayField.IsDetailField = false;
-                displayField.DataMember = string.Empty;
+                IsVisible = true;
             }
-
-            AddOrUpdateField(displayField);
-        }
-
-        internal void AddDocumentPropertyField(IRichDocumentProperty property)
-        {
-            AddPropertyField(
-                fieldType: RichEditFieldType.DocPropertyField,
-                name: property.Name,
-                displayName: property.DisplayName,
-                dataType: property.PropertyType,
-                imageUriSchemeType: null,
-                format: property.Format,
-                isVisible: property.IsVisible);
-        }
-
-        internal void AddCustomPropertyField(IRichDocumentCustomProperty property)
-        {
-            AddPropertyField(
-                fieldType: RichEditFieldType.CustomPropertyField,
-                name: property.Name,
-                displayName: property.DisplayName,
-                dataType: property.PropertyType,
-                imageUriSchemeType: property.ImageUriSchemeType,
-                format: property.Format,
-                isVisible: property.IsVisible);
-        }
-
-        internal void AddDocumentVaribaleField(IRichDocumentVariableProperty property)
-        {
-            AddPropertyField(
-                fieldType: RichEditFieldType.DocVariableField,
-                name: property.Name,
-                displayName: property.DisplayName,
-                dataType: property.PropertyType,
-                imageUriSchemeType: property.ImageUriSchemeType,
-                format: property.Format,
-                isVisible: property.IsVisible);
-        }
-
-        internal void AddSystemField(
-           string fieldName,
-           string displayName,
-           Type dataType,
-           RichEditFieldType fieldType,
-           RichFieldFormat? format = null,
-           bool? isVisible = null)
-        {
-            AddField(CreateField(
-                fieldType: fieldType,
-                name: fieldName,
-                displayName: displayName,
-                fieldProperty: null, // system fields dosnot support property
-                dataType: dataType,
-                imageUriSchemeType: null,
-                format: format,
-                isVisible: isVisible));
-        }
-
-        private void AddPropertyField(
-         RichEditFieldType fieldType,
-         string name,
-         string displayName,
-         Type dataType,
-         ImageUriSchemeType? imageUriSchemeType = null,
-         RichFieldFormat? format = null,
-         bool? isVisible = null)
-        {
-            AddOrUpdateField(CreatePropertyField(
-                fieldType: fieldType,
-                name: name,
-                displayName: displayName,
-                dataType: dataType,
-                imageUriSchemeType: imageUriSchemeType,
-                format: format,
-                isVisible: isVisible));
-        }
-
-        private RichDisplayField CreatePropertyField(
-         RichEditFieldType fieldType,
-         string name,
-         string displayName,
-         Type dataType,
-         ImageUriSchemeType? imageUriSchemeType = null,
-         RichFieldFormat? format = null,
-         bool? isVisible = null)
-        {
-            return CreateField(
-                    fieldType: fieldType,
-                    name: name,
-                    displayName: displayName,
-                    fieldProperty: name, // the propertyName is the fieldProperty
-                    dataType: dataType,
-                    imageUriSchemeType: imageUriSchemeType,
-                    format: format,
-                    isVisible: isVisible);
-        }
-
-        protected RichDisplayField CreateField(
-            RichEditFieldType fieldType,
-            string name,
-            string displayName,
-            string fieldProperty,
-            Type dataType,
-            ImageUriSchemeType? imageUriSchemeType = null,
-            RichFieldFormat? format = null,
-            bool? isVisible = null)
-        {
-            return new RichDisplayField(fieldType: fieldType,
-                                        name: name,
-                                        displayName: displayName,
-                                        path: BuildPath(name),
-                                        fieldProperty: fieldProperty,
-                                        dataType: dataType,
-                                        parentGroup: this,
-                                        format: format,
-                                        imageUriSchemeType: imageUriSchemeType,
-                                        isVisible: isVisible);
-
-        }
-
-        protected string BuildPath(string name)
-        {
-            return RichFieldDataPathHelper.BuildPath(Path, name);
         }
 
         #endregion

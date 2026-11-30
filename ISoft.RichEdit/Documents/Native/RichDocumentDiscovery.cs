@@ -1,9 +1,10 @@
-﻿using System;
+﻿using DevExpress.XtraRichEdit.API.Native;
+using System;
 using System.Collections.Generic;
 
 namespace ISoft.RichEdit.Documents.Native
 {
-    internal static class RichDocumentDiscovery
+    public static class RichDocumentDiscovery
     {
         /// <summary>The header/footer variants we inspect, in a stable order.</summary>
         private static readonly HeaderFooterType[] HeaderFooterTypes =
@@ -15,163 +16,299 @@ namespace ISoft.RichEdit.Documents.Native
 
         private sealed class RichNativeFieldInfo : IRichDocField
         {
-            public RichNativeFieldInfo(Field field, SubDocumentType documentType)
+            public RichNativeFieldInfo(Field field, SubDocumentType documentType, bool scanTextboxSubDocument = true)
             {
                 Field = field;
                 DocumentType = documentType;
             }
 
             public Field Field { get; }
-
             public SubDocumentType DocumentType { get; }
         }
 
+        #region Public API
+
         /// <summary>
-        /// Collects fields from the document according to the specified scope.
+        /// Collects fields from the document according to the specified scope,
+        /// including fields nested inside text boxes on the body, headers and footers.
         /// </summary>
-        /// <param name="document">The document to inspect.</param>
-        /// <param name="scope">Which parts to include. Defaults to everything.</param>
-        /// <returns>A list of all matched fields.</returns>
-        public static IRichFieldCollection GetFields(Document document, RichDocumentSearchScope scope = RichDocumentSearchScope.All)
+        public static IRichFieldCollection GetFields(
+            this Document document,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All)
         {
             var results = new RichFieldCollection();
             if (document == null) return results;
 
-            // 1. Body
-            if ((scope & RichDocumentSearchScope.Body) != 0)
-            {
-                AddFields(document, results);
-            }
-
-            // 2. Headers & footers across all sections
-            if ((scope & RichDocumentSearchScope.AllHeadersAndFooters) != 0)
-            {
-                foreach (Section section in document.Sections)
-                {
-                    foreach (var type in HeaderFooterTypes)
-                    {
-                        if (IsHeaderInScope(scope, type))
-                            ProcessHeaderFooter(section, type, isHeader: true, sd => AddFields(sd, results));
-
-                        if (IsFooterInScope(scope, type))
-                            ProcessHeaderFooter(section, type, isHeader: false, sd => AddFields(sd, results));
-                    }
-                }
-            }
-
+            ForEachSubDocument(document, scope, sd => AddFields(sd, results));
             return results;
         }
 
         /// <summary>
-        /// Collects tables from the document according to the specified scope.
+        /// Collects tables from the document according to the specified scope,
+        /// including tables nested inside text boxes on the body, headers and footers.
         /// </summary>
-        /// <param name="document">The document to inspect.</param>
-        /// <param name="scope">Which parts to include. Defaults to everything.</param>
-        /// <returns>A list of all matched tables.</returns>
-        public static IList<Table> GetTables(Document document, RichDocumentSearchScope scope = RichDocumentSearchScope.All)
+        public static IList<Table> GetTables(
+            this Document document,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All)
         {
             var results = new List<Table>();
             if (document == null) return results;
 
-            // 1. Body
-            if ((scope & RichDocumentSearchScope.Body) != 0)
-            {
-                results.AddRange(document.Tables);
-            }
-
-            // 2. Headers & footers across all sections
-            if ((scope & RichDocumentSearchScope.AllHeadersAndFooters) != 0)
-            {
-                foreach (Section section in document.Sections)
-                {
-                    foreach (var type in HeaderFooterTypes)
-                    {
-                        if (IsHeaderInScope(scope, type))
-                            ProcessHeaderFooter(section, type, isHeader: true, sd => AddTables(sd, results));
-
-                        if (IsFooterInScope(scope, type))
-                            ProcessHeaderFooter(section, type, isHeader: false, sd => AddTables(sd, results));
-                    }
-                }
-            }
-
+            ForEachSubDocument(document, scope, sd => AddTables(sd, results));
             return results;
         }
 
         /// <summary>
-        /// Runs <paramref name="action"/> against each existing header and footer
-        /// of every section in the document. Non-existent header/footers are skipped.
+        /// Runs <paramref name="action"/> against every in-scope sub-document
+        /// (body, headers, footers) and the sub-document of every text box they contain.
         /// </summary>
-        /// <param name="document">The document to operate on.</param>
-        /// <param name="action">The action to run against each <see cref="SubDocument"/>.</param>
-        public static void ProcessSubDocuments(Document document, Action<SubDocument> action, RichDocumentSearchScope scope = RichDocumentSearchScope.All)
+        public static void ProcessSubDocuments(
+            this Document document,
+            Action<SubDocument> action,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All)
         {
             if (document == null) throw new ArgumentNullException(nameof(document));
             if (action == null) throw new ArgumentNullException(nameof(action));
 
-            // 1. Body
+            ForEachSubDocument(document, scope, action);
+        }
+
+        /// <summary>
+        /// Runs <paramref name="action"/> against every in-scope sub-document
+        /// (including text boxes) and returns the projected results.
+        /// </summary>
+        public static List<TR> ProcessSubDocumentsWithResult<TR>(
+            this Document document,
+            Func<SubDocument, TR> action,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All)
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            if (action == null) throw new ArgumentNullException(nameof(action));
+
+            var results = new List<TR>();
+            ForEachSubDocument(document, scope, sd => results.Add(action(sd)));
+            return results;
+        }
+
+        /// <summary>
+        /// Returns the sub-document types whose content satisfies
+        /// <paramref name="predicate"/>. Since SubDocument instances are only valid
+        /// inside the update window, only their type is returned, not the object.
+        /// </summary>
+        public static List<SubDocumentType> FindSubDocuments(
+            this Document document,
+            Func<SubDocument, bool> predicate,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All)
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+
+            var hits = new List<SubDocumentType>();
+            ForEachSubDocument(document, scope, sd =>
+            {
+                if (predicate(sd))
+                    hits.Add(sd.GetSubDocumentType());   // captured NOW, while still open
+            });
+            return hits;
+        }
+
+        /// <summary>
+        /// Returns <c>true</c> if any in-scope sub-document (including text boxes)
+        /// satisfies <paramref name="predicate"/>. The predicate must do all its
+        /// inspection inside the call — it must not retain the SubDocument.
+        /// </summary>
+        public static bool AnySubDocument(
+            this Document document,
+            Func<SubDocument, bool> predicate,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All )
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+
+            bool found = false;
+            ForEachSubDocument(document, scope, sd =>
+            {
+                if (!found && predicate(sd))
+                    found = true;
+            });
+            return found;
+        }
+
+        /// <summary>True as soon as any in-scope sub-document matches; short-circuits.</summary>
+        public static bool AnySubDocumentWhile(
+            this Document document,
+            Func<SubDocument, bool> predicate,
+            RichDocumentSearchScope scope = RichDocumentSearchScope.All)
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+
+            return !ForEachSubDocumentWhile(document, scope, sd => !predicate(sd));
+        }
+        #endregion
+
+        #region While
+        /// <summary>Walks sub-documents; returns <c>false</c> to stop early.</summary>
+        private static bool ForEachSubDocumentWhile(
+            Document document,
+            RichDocumentSearchScope scope,
+            Func<SubDocument, bool> visitor)
+        {
+            bool scanTextboxSubDocument = (scope & RichDocumentSearchScope.TextBox) != 0;
+
             if ((scope & RichDocumentSearchScope.Body) != 0)
             {
-                action(document);
+                if (!VisitSubDocumentAndTextBoxesWhile(document, visitor, scanTextboxSubDocument))
+                    return false;
             }
+
+            if ((scope & RichDocumentSearchScope.AllHeadersAndFooters) != 0)
+            {
+                foreach (Section section in document.Sections)
+                {
+                    foreach (HeaderFooterType type in HeaderFooterTypes)
+                    {
+                        if (IsHeaderInScope(scope, type))
+                        {
+                            bool stop = false;
+                            ProcessHeaderFooter(section, type, true, sd =>
+                            {
+                                if (!VisitSubDocumentAndTextBoxesWhile(sd, visitor, scanTextboxSubDocument))
+                                    stop = true;
+                            });
+                            if (stop) return false;
+                        }
+
+                        if (IsFooterInScope(scope, type))
+                        {
+                            bool stop = false;
+                            ProcessHeaderFooter(section, type, false, sd =>
+                            {
+                                if (!VisitSubDocumentAndTextBoxesWhile(sd, visitor, scanTextboxSubDocument))
+                                    stop = true;
+                            });
+                            if (stop) return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static bool VisitSubDocumentAndTextBoxesWhile(SubDocument subDoc, Func<SubDocument, bool> visitor, bool scanTextboxSubDocument)
+        {
+            if (!visitor(subDoc)) return false;
+
+            if (!scanTextboxSubDocument) return true;
+
+            ShapeCollection shapes = subDoc.Shapes;
+            for (int i = 0, count = shapes.Count; i < count; i++)
+            {
+                SubDocument textBoxDoc = shapes[i].ShapeFormat?.TextBox?.Document;
+                if (textBoxDoc != null && !visitor(textBoxDoc))
+                    return false;
+            }
+
+            return true;
+        }
+
+        #endregion
+
+        #region Core traversal
+
+        /// <summary>
+        /// Visits every in-scope <see cref="SubDocument"/> (body, headers, footers)
+        /// plus every text-box sub-document they own.
+        /// </summary>
+        private static void ForEachSubDocument(
+            Document document,
+            RichDocumentSearchScope scope,
+            Action<SubDocument> action)
+        {
+            bool scanTextboxSubDocument = (scope & RichDocumentSearchScope.TextBox) != 0;
+
+            // 1. Body
+            if ((scope & RichDocumentSearchScope.Body) != 0)
+                VisitSubDocumentAndTextBoxes(document, action, scanTextboxSubDocument);
 
             // 2. Headers & footers across all sections
             if ((scope & RichDocumentSearchScope.AllHeadersAndFooters) != 0)
             {
                 foreach (Section section in document.Sections)
                 {
-                    foreach (var type in HeaderFooterTypes)
+                    foreach (HeaderFooterType type in HeaderFooterTypes)
                     {
                         if (IsHeaderInScope(scope, type))
-                            ProcessHeaderFooter(section, type, isHeader: true, action);
+                            ProcessHeaderFooter(section, type, isHeader: true,
+                                sd => VisitSubDocumentAndTextBoxes(sd, action, scanTextboxSubDocument));
 
                         if (IsFooterInScope(scope, type))
-                            ProcessHeaderFooter(section, type, isHeader: false, action);
+                            ProcessHeaderFooter(section, type, isHeader: false,
+                                sd => VisitSubDocumentAndTextBoxes(sd, action, scanTextboxSubDocument));
                     }
                 }
             }
         }
 
+        /// <summary>
+        /// Invokes <paramref name="action"/> on <paramref name="subDoc"/> and then on the
+        /// sub-document of every text box anchored in it. Text boxes cannot contain other
+        /// text boxes (per DevExpress), so a single level is sufficient.
+        /// </summary>
+        private static void VisitSubDocumentAndTextBoxes(SubDocument subDoc, Action<SubDocument> action, bool scanTextboxSubDocument)
+        {
+            action(subDoc);
+
+            if (!scanTextboxSubDocument) return;
+
+            ShapeCollection shapes = subDoc.Shapes;
+            for (int i = 0, count = shapes.Count; i < count; i++)
+            {
+                SubDocument textBoxDoc = shapes[i].ShapeFormat?.TextBox?.Document;
+                if (textBoxDoc != null)
+                    action(textBoxDoc);
+            }
+        }
+
+        // ---------------------------------------------------------------- Field / table collection
+
         private static void AddFields(SubDocument subDoc, RichFieldCollection results)
         {
-            var documentType = subDoc.GetSubDocumentType();
+            SubDocumentType documentType = subDoc.GetSubDocumentType();
+            FieldCollection fields = subDoc.Fields;
 
-            for (int i = 0; i < subDoc.Fields.Count; i++)
-            {
-                results.Add(new RichNativeFieldInfo(subDoc.Fields[i], documentType));
-            }
+            for (int i = 0, count = fields.Count; i < count; i++)
+                results.Add(new RichNativeFieldInfo(fields[i], documentType));
         }
 
         private static void AddTables(SubDocument subDoc, List<Table> results)
         {
-            var tables = subDoc.Tables;
+            TableCollection tables = subDoc.Tables;
+
             for (int i = 0, count = tables.Count; i < count; i++)
-            {
                 results.Add(tables[i]);
-            }
         }
 
-        private static bool IsHeaderInScope(RichDocumentSearchScope scope, HeaderFooterType type)
-        {
-            return type switch
-            {
-                HeaderFooterType.First => (scope & RichDocumentSearchScope.HeaderFirst) != 0,
-                HeaderFooterType.Odd => (scope & RichDocumentSearchScope.HeaderOdd) != 0,
-                HeaderFooterType.Even => (scope & RichDocumentSearchScope.HeaderEven) != 0,
-                _ => false,
-            };
-        }
+        // ---------------------------------------------------------------- Scope helpers
 
-        private static bool IsFooterInScope(RichDocumentSearchScope scope, HeaderFooterType type)
+        private static bool IsHeaderInScope(RichDocumentSearchScope scope, HeaderFooterType type) => type switch
         {
-            return type switch
-            {
-                HeaderFooterType.First => (scope & RichDocumentSearchScope.FooterFirst) != 0,
-                HeaderFooterType.Odd => (scope & RichDocumentSearchScope.FooterOdd) != 0,
-                HeaderFooterType.Even => (scope & RichDocumentSearchScope.FooterEven) != 0,
-                _ => false,
-            };
-        }
+            HeaderFooterType.First => (scope & RichDocumentSearchScope.HeaderFirst) != 0,
+            HeaderFooterType.Odd => (scope & RichDocumentSearchScope.HeaderOdd) != 0,
+            HeaderFooterType.Even => (scope & RichDocumentSearchScope.HeaderEven) != 0,
+            _ => false,
+        };
+
+        private static bool IsFooterInScope(RichDocumentSearchScope scope, HeaderFooterType type) => type switch
+        {
+            HeaderFooterType.First => (scope & RichDocumentSearchScope.FooterFirst) != 0,
+            HeaderFooterType.Odd => (scope & RichDocumentSearchScope.FooterOdd) != 0,
+            HeaderFooterType.Even => (scope & RichDocumentSearchScope.FooterEven) != 0,
+            _ => false,
+        };
+
+        // ---------------------------------------------------------------- Header / footer update
 
         private static void ProcessHeaderFooter(
             Section section,
@@ -194,7 +331,8 @@ namespace ISoft.RichEdit.Documents.Native
                     subDoc = section.BeginUpdateFooter(type);
                 }
 
-                action(subDoc);
+                if (subDoc != null)
+                    action(subDoc);
             }
             finally
             {
@@ -206,5 +344,6 @@ namespace ISoft.RichEdit.Documents.Native
             }
         }
 
+        #endregion
     }
 }

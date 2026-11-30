@@ -3,6 +3,7 @@ using ISoft.RichReports.Editor.Fields.Codes;
 using ISoft.RichReports.Editor.Fields.Formatting;
 using ISoft.RichReports.Editor.Fields.Options;
 using ISoft.RichReports.Editor.Fields.Switches;
+using ISoft_RichReports.Editor.Fields.Options;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;

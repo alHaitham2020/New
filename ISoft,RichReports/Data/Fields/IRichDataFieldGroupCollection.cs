@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace ISoft_RichReports.Data.Fields
+namespace ISoft.RichReports.Data.Fields
 {
     public interface IRichDataFieldGroupCollection : IReadOnlyCollection<IRichDataFieldGroup>
     {
@@ -10,6 +10,8 @@ namespace ISoft_RichReports.Data.Fields
 
         bool ContainsGroup(string path);
 
+        bool ContainsField(string fieldPath);
+
         bool TryGetGroup(string path, out IRichDataFieldGroup item);
 
         IRichDataField FindFieldByPath(string path);
@@ -17,7 +19,5 @@ namespace ISoft_RichReports.Data.Fields
         IRichDataFieldGroup FindGroup(string path);
 
         IRichDataFieldGroup FindGroupContainingField(string fieldPath);
-
-        internal void LoadFromSource(IEnumerable<IRichDataFieldGroup> source);
     }
 }

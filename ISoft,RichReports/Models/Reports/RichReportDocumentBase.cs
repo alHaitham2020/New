@@ -1,0 +1,968 @@
+﻿using DevExpress.XtraRichEdit.Model;
+using ISoft.Printing.Shared.Data;
+using ISoft.RichEdit.Abstractions;
+using ISoft.RichEdit.RichProperties;
+using ISoft.RichEdit.Services.Abstractions;
+using ISoft.RichEdit.Services.Implementations;
+using ISoft.RichReports.Context;
+using ISoft.RichReports.Core.Abstractions.Printing;
+using ISoft.RichReports.Core.Abstractions.Storage;
+using ISoft.RichReports.Core.Templates.Helpers;
+using ISoft.RichReports.Data.Fields;
+using ISoft.RichReports.Data.Sources;
+using ISoft.RichReports.Helpers;
+using ISoft.RichReports.Packaging;
+using ISoft.RichReports.Services.Editor.Implementations;
+using ISoft.Utils.DataModel;
+using ISoft.Utils.Services;
+using System;
+using System.ComponentModel.Design;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace ISoft.RichReports.Models.Reports
+{
+    public interface IRichReportDocument : IRichServiceContainer
+    {
+        IRichReportModel Model { get; }
+
+        IRichDocumentProperties DocumentProperties { get; }
+
+        IRichDocumentCustomProperties DocumentCustomProperties { get; }
+
+        IRichDocumentVariablesProperties DocumentVariablesProperties { get; }
+
+        IRichCalculatedFieldProperties CalculatedFieldProperties { get; }
+    }
+
+    public interface IRichReportModel 
+    {
+        IRichReportDataSource DataSource { get; }
+
+        IRichDataFieldGroupCollection DataFields { get; }
+
+        IRichReportProperties Properties { get; }
+
+        IReportInfo ReportInfo { get; }
+
+        IRichReportAppInfo AppInfo { get; }
+
+        IRichReportOptions Options { get; }
+
+        IRichReportPrintPermissionInfo PermissionInfo { get; }
+
+        internal IRichReportTemplateStorage TemplateStorage { get; }
+
+        internal IRichReportCalculatedFieldStorage CalculatedFieldStorage { get; }
+
+        IRichReportDocument CreateDocument(RichReportRunTemplate runTemplate);
+
+        string GetUniqueId();
+    }
+
+    public abstract class RichReportDocumentBase : ObjectBase, IRichReportDocument, IDisposable
+    {
+        #region Fields
+        private readonly IRichReportModel _model;
+        /// <summary>
+        /// The service container used to register, resolve, and replace services required by the report.
+        /// </summary>
+        private RichReportDocumentManagerBase _documentManager;
+
+        /// <summary>
+        /// Lazily initialized collection of calculated field properties synchronized from storage.
+        /// </summary>
+        private RichCalculatedFieldProperties _calculatedFields;
+        private RichDocumentCustomProperties _customProperties;
+        private RichDocumentVariablesProperties _variableProperties;
+        private RichDocumentProperties _documentProperties;
+        /// <summary>
+        /// Tracks whether this instance has already been disposed to prevent duplicate cleanup.
+        /// </summary>
+        private bool _disposed;
+
+        private bool _initialized;
+
+        #endregion
+
+        #region Properties
+        protected IRichReportModel Model => _model;
+
+        /// <summary>
+        /// Gets the collection of calculated field properties.
+        /// On first access, the collection is created and populated from the calculated field storage,
+        /// translating stored field definitions into runtime property objects.
+        /// </summary>
+        public IRichCalculatedFieldProperties CalculatedFieldProperties
+        {
+            get
+            {
+                if(_calculatedFields==null)
+                {
+                    _calculatedFields = GetCalculatedFieldProperties();
+                }
+
+                return _calculatedFields!;
+            }
+        }
+
+        public IRichDocumentCustomProperties CustomProperties
+        {
+            get
+            {
+                if (_customProperties == null)
+                {
+                    _customProperties = GetCustomProperties();
+                }
+
+                return _customProperties!;
+            }
+        }
+
+        public IRichDocumentVariablesProperties VariableProperties
+        {
+            get
+            {
+                if (_variableProperties == null)
+                {
+                    _variableProperties = GetVariableProperties();
+                }
+
+                return _variableProperties!;
+            }
+        }
+
+        public IRichDocumentProperties DocumentProperties
+        {
+            get
+            {
+                if(_documentProperties==null)
+                {
+                    _documentProperties = GetDocumentProperties();
+                }
+
+                return _documentProperties!;
+            }
+        }
+
+        IRichDocumentCustomProperties IRichReportDocument.DocumentCustomProperties => CustomProperties;
+
+        IRichDocumentVariablesProperties IRichReportDocument.DocumentVariablesProperties => VariableProperties;
+
+        IRichReportModel IRichReportDocument.Model => Model;
+
+        private RichReportRunTemplate currentTemplate;
+        #endregion
+
+        #region Constructors
+
+        protected RichReportDocumentBase(IRichReportModel model)
+        {
+            _model = model;
+        }
+
+        #endregion
+
+        #region Public Actions
+
+        /// <summary>
+        /// Called by the report factory after the report has been constructed.
+        /// </summary>
+        internal void Initialize()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(GetType().Name);
+
+            if (_initialized)
+                return;
+
+            _documentManager = CreateDocumentManager();
+            try
+            {
+                _documentManager.Initialize();
+
+                OnInitialized();
+
+                _initialized = true;
+            }
+            catch
+            {
+                _documentManager.Dispose();
+                _documentManager = null;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Releases all resources used by the current instance.
+        /// </summary>
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method.
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
+
+        #endregion
+
+        #region Abstract Actions
+        /// <summary>
+        /// Factory method for creating the service manager. Override to supply a custom container.
+        /// </summary>
+        internal protected abstract RichReportDocumentManagerBase CreateDocumentManager();
+        #endregion
+
+        #region Protected Actions
+
+        /// <summary>
+        /// Runtime initialization hook. Registers all services required by the report.
+        /// Derived classes can override to add additional initialization logic.
+        /// </summary>
+        protected virtual void OnInitialized()
+        {
+
+        }
+
+        protected void EnsureInitialized()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(GetType().Name);
+
+            if (!_initialized)
+                throw new InvalidOperationException(
+                    "The report has not been initialized.");
+        }
+
+        protected virtual RichCalculatedFieldProperties GetCalculatedFieldProperties()
+        {
+            return new RichCalculatedFieldProperties();
+        }
+
+        protected virtual RichDocumentCustomProperties GetCustomProperties()
+        {
+            return new RichDocumentCustomProperties();
+        }
+
+        protected virtual RichDocumentVariablesProperties GetVariableProperties()
+        {
+            return new RichDocumentVariablesProperties();
+        }
+
+        protected virtual RichDocumentProperties GetDocumentProperties()
+        {
+            return new RichDocumentProperties();
+        }
+
+        /// <summary>
+        /// Performs core resource cleanup. Disposes the service manager and clears the reference.
+        /// </summary>
+        protected internal virtual void DisposeCore()
+        {
+            if (_documentManager != null)
+            {
+                _documentManager.Dispose();
+                _documentManager = null;
+            }
+        }
+
+        /// <summary>
+        /// Disposes managed and (optionally) unmanaged resources.
+        /// </summary>
+        /// <param name="disposing">
+        /// <c>true</c> when called from <see cref="Dispose()"/>; <c>false</c> when called from the finalizer.
+        /// </param>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!_disposed)
+            {
+                if (disposing)
+                {
+                    // Only dispose managed resources when invoked from the public Dispose path.
+                    DisposeCore();
+                }
+                _disposed = true;
+            }
+        }
+
+        #endregion
+
+        #region IRichServiceContainer
+
+        /// <summary>
+        /// Resolves a service of the specified type from the underlying service container.
+        /// </summary>
+        /// <typeparam name="T">The service contract type.</typeparam>
+        /// <returns>The service instance, or <c>null</c> if not registered.</returns>
+        public virtual T GetService<T>() where T : class
+        {
+            if (_documentManager != null)
+            {
+                return _documentManager.GetService<T>();
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Determines whether a service of the specified type is registered.
+        /// </summary>
+        /// <typeparam name="T">The service contract type.</typeparam>
+        /// <returns><c>true</c> if the service is available; otherwise <c>false</c>.</returns>
+        public virtual bool HasService<T>() where T : class
+        {
+            return _documentManager != null && _documentManager.HasService<T>();
+        }
+
+        /// <summary>
+        /// Replaces (or adds) a service instance of the specified type.
+        /// </summary>
+        /// <typeparam name="T">The service contract type.</typeparam>
+        /// <param name="newService">The new service instance to register.</param>
+        /// <returns>The previous service instance, if any.</returns>
+        public virtual T ReplaceService<T>(T newService) where T : class
+        {
+            if (_documentManager != null)
+            {
+                return _documentManager.ReplaceService<T>(newService);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Attempts to resolve a service of the specified type.
+        /// </summary>
+        /// <typeparam name="T">The service contract type.</typeparam>
+        /// <param name="service">Receives the resolved service instance if available.</param>
+        /// <returns><c>true</c> if the service was resolved; otherwise <c>false</c>.</returns>
+        public bool TryGetService<T>(out T service) where T : class
+        {
+            return _documentManager.TryGetService<T>(out service);
+        }
+
+        /// <summary>
+        /// Resolves a required service from the container or throws
+        /// <see cref="InvalidOperationException"/> when it is not registered.
+        /// </summary>
+        public T GetRequiredService<T>() where T : class
+            => GetService<T>() ?? throw new InvalidOperationException($"Required service '{typeof(T).Name}' is not registered.");
+
+        #endregion
+
+        #region IRichEditorServicesProvider
+        /// <summary>
+        /// Copies the services required for the preview workflow into the specified target container.
+        /// </summary>
+        /// <param name="targetContainer">The container that will inherit the required services.</param>
+        public void CopyRequiredEditorPreviewServices(IServiceContainer targetContainer)
+        {
+            EnsureInitialized();
+            _documentManager.CopyRequiredEditorPreviewServices(targetContainer);
+        }
+
+        /// <summary>
+        /// Copies the services required for the designer workflow into the specified target container.
+        /// </summary>
+        /// <param name="targetContainer">The container that will inherit the required services.</param>
+        public void CopyRequiredEditorDesignServices(IServiceContainer targetContainer)
+        {
+            EnsureInitialized();
+            _documentManager.CopyRequiredEditorDesignServices(targetContainer);
+        }
+
+        /// <summary>
+        /// Copies all services required by the report (manager services, data providers, and DevExpress built-in
+        /// services) into the specified target container so that the target can operate independently.
+        /// </summary>
+        /// <param name="targetContainer">The container that will inherit the required services.</param>
+        public void CopyRequiredEditorServices(IServiceContainer targetContainer)
+        {
+            EnsureInitialized();
+            _documentManager.CopyRequiredEditorServices(targetContainer);
+        }
+        #endregion
+
+        public void LoadDocumentTemplate(RichReportRunTemplate template)
+        {
+            currentTemplate = template;
+            _calculatedFields.LoadFrom(template.CalculatedFields.Select(x => x.ToProperty()));
+            _customProperties.LoadFrom(template.CustomProperties);
+            _variableProperties.LoadFrom(template.VariableProperties);
+        }
+    }
+
+    /// <summary>
+    /// Base report strategy providing core printing functionality across all platforms.
+    /// </summary>
+    /// <remarks>
+    /// This abstract class serves as the foundation for platform-specific rich report implementations.
+    /// It exposes report data (fields, calculated fields), manages a service container for dependency
+    /// resolution, and orchestrates print/preview/export operations through a dedicated print manager.
+    /// Derived classes are expected to register platform-specific services and handle data validation results.
+    /// </remarks>
+    public abstract class RichReportModelBase<TContext> : ObservableObject, IRichReportModel, IDisposable where TContext : IRichReportContext
+    {
+        #region Fields
+
+        /// <summary>
+        /// The platform-agnostic report context that provides access to data source, template storage,
+        /// calculated field storage, report metadata, and document properties.
+        /// </summary>
+        private readonly TContext _context;
+
+        /// <summary>
+        /// Lazily initialized collection of data fields loaded from the report's data source.
+        /// </summary>
+        private RichDataFieldGroupCollection _dataFields;
+
+        /// <summary>
+        /// Tracks whether this instance has already been disposed to prevent duplicate cleanup.
+        /// </summary>
+        private bool _disposed;
+
+        private bool _initialized;
+
+        private RichReportOptions _options;
+        #endregion
+
+        #region Properties
+
+        /// <summary>
+        /// Gets the underlying report context used by derived classes to access platform-specific data.
+        /// </summary>
+        protected TContext ReportContext => _context;
+
+        /// <summary>
+        /// Gets the collection of data fields available in the report.
+        /// On first access, the collection is created and populated from the data source.
+        /// </summary>
+        public IRichDataFieldGroupCollection DataFields
+        {
+            get
+            {
+                // Lazy-load the field collection from the underlying data source once.
+                if (_dataFields == null)
+                {
+                    LoadDataFields();
+                }
+
+                return _dataFields!;
+            }
+        }
+
+        public IRichReportOptions Options => _options;
+
+        /// <summary>
+        /// Gets report metadata (title, etc.) exposed through the <see cref="IRichReport"/> contract.
+        /// </summary>
+        IReportInfo IRichReportModel.ReportInfo => _context.ReportInfo;
+
+        /// <summary>
+        /// Gets the report data source exposed through the <see cref="IRichReport"/> contract.
+        /// </summary>
+        IRichReportDataSource IRichReportModel.DataSource => _context.DataSource;
+
+        /// <summary>
+        /// Gets the template storage used to load/save report templates.
+        /// </summary>
+        IRichReportTemplateStorage IRichReportModel.TemplateStorage => _context.TemplateStorage;
+
+        /// <summary>
+        /// Gets the calculated field storage used to persist calculated field definitions.
+        /// </summary>
+        IRichReportCalculatedFieldStorage IRichReportModel.CalculatedFieldStorage => _context.CalculatedFieldStorage;
+
+        /// <summary>
+        /// Gets the print permission information that controls printing rights.
+        /// </summary>
+        IRichReportPrintPermissionInfo IRichReportModel.PermissionInfo => _context.PermissionInfo;
+
+        /// <summary>
+        /// Gets general report properties.
+        /// </summary>
+        IRichReportProperties IRichReportModel.Properties => _context.Properties;
+
+        IRichReportAppInfo IRichReportModel.AppInfo => _context.Properties.AppInfo;
+
+        #endregion
+
+        #region Constructors
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RichReportBase"/> class.
+        /// Creates the service manager and print manager, then triggers runtime initialization
+        /// (which registers all required services).
+        /// </summary>
+        /// <param name="context">The report context supplying platform-specific data and services.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="context"/> is null.</exception>
+        protected RichReportModelBase(TContext context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+
+        }
+
+        #endregion
+
+        #region Public Actions
+
+        /// <summary>
+        /// Called by the report factory after the report has been constructed.
+        /// </summary>
+        internal void Initialize()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(GetType().Name);
+
+            if (_initialized)
+                return;
+
+            _options = CreateOptions();
+            try
+            {
+                OnInitialized();
+
+                _initialized = true;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        // Finalizer: only unmanaged resources should be released here; managed cleanup lives in Dispose(bool).
+        ~RichReportModelBase()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method.
+            Dispose(disposing: false);
+        }
+
+        /// <summary>
+        /// Releases all resources used by the current instance.
+        /// </summary>
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method.
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
+
+        #endregion
+
+        #region Abstract Actions
+        /// <summary>
+        /// Factory method for creating the service manager. Override to supply a custom container.
+        /// </summary>
+        internal protected abstract RichReportDocumentBase CreateReportDocument();
+        #endregion
+
+        #region Protected Actions
+
+        /// <summary>
+        /// Runtime initialization hook. Registers all services required by the report.
+        /// Derived classes can override to add additional initialization logic.
+        /// </summary>
+        protected virtual void OnInitialized()
+        {
+
+        }
+
+        protected void EnsureInitialized()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(GetType().Name);
+
+            if (!_initialized)
+                throw new InvalidOperationException(
+                    "The report has not been initialized.");
+        }
+
+        protected RichReportOptions CreateOptions()
+        {
+            return new();
+        }
+
+        /// <summary>
+        /// Performs core resource cleanup. Disposes the service manager and clears the reference.
+        /// </summary>
+        protected internal virtual void DisposeCore()
+        {
+            
+        }
+
+        /// <summary>
+        /// Disposes managed and (optionally) unmanaged resources.
+        /// </summary>
+        /// <param name="disposing">
+        /// <c>true</c> when called from <see cref="Dispose()"/>; <c>false</c> when called from the finalizer.
+        /// </param>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!_disposed)
+            {
+                if (disposing)
+                {
+                    // Only dispose managed resources when invoked from the public Dispose path.
+                    DisposeCore();
+                }
+                _disposed = true;
+            }
+        }
+
+        #endregion
+
+        #region IRichReportTemplateExportInfoProvider
+        string IRichReportModel.GetUniqueId()
+        {
+            var id = $"{_context.ReportInfo.Id}{_context.Properties.AppInfo.AppId}";
+
+            return TemplateHashing.ComputeReportUniqueId(id);
+        }
+        #endregion
+
+        #region Lazy initialisers
+        private void LoadDataFields()
+        {
+            if (_dataFields == null)
+            {
+                _dataFields = new RichDataFieldGroupCollection();
+            }
+
+            _dataFields.LoadFromSource(_context.DataSource.GetDataFields());
+        }
+        #endregion
+
+        public IRichReportDocument CreateDocument(RichReportRunTemplate runTemplate)
+        {
+            var doc = CreateReportDocument();
+
+            doc.LoadDocumentTemplate(runTemplate);
+
+            return doc;
+        }
+    }
+
+    /// <summary>
+    /// Owns all DevExpress/RichEdit services required by one report instance.
+    /// This class is the only owner of the ServiceManager.
+    /// </summary>
+    public abstract class RichReportDocumentManagerBase : IRichReportManager
+    {
+        #region Fields
+        private readonly IRichReportDocument _document;
+        private ServiceManager _serviceManager;
+        private bool _initialized;
+        private bool _disposed;
+        #endregion
+
+        protected RichReportDocumentManagerBase(IRichReportDocument document)
+        {
+            if (document == null)
+                throw new ArgumentNullException(nameof(document));
+
+            _document = document;
+        }
+
+        #region Properties
+        public bool IsInitialized => _initialized;
+
+        protected IRichReportDocument Document => _document;
+        #endregion
+
+        #region Protected Actions
+        /// <summary>
+        /// Initializes the manager after the complete report object has been constructed.
+        /// </summary>
+        public void Initialize()
+        {
+            ThrowIfDisposed();
+
+            if (_initialized)
+                return;
+
+            _serviceManager = CreateServiceManager() ?? throw new InvalidOperationException("The service manager factory returned null.");
+            try
+            {
+                OnInitializeInRuntime();
+                _initialized = true;
+            }
+            catch
+            {
+                DisposeServiceManager();
+                _disposed = true;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Override only when a platform needs a different DevExpress service manager.
+        /// </summary>
+        protected virtual ServiceManager CreateServiceManager()
+        {
+            return new ServiceManager();
+        }
+
+        /// <summary>
+        /// Runtime hook. It is deliberately called by Initialize(), never by the constructor.
+        /// </summary>
+        protected virtual void OnInitializeInRuntime()
+        {
+            RegisterServices();
+        }
+
+        private void RegisterServices()
+        {
+            RegisterDataServices();
+            RegisterEditorServices();
+            RegisterDxEditorServices();
+            RegisterPreviewServices();
+            RegisterReportServices();
+            RegisterPlatformSpecificServices();
+        }
+
+        protected virtual void RegisterDataServices()
+        {
+            AddService(typeof(IRichDataFieldsProvider),
+                (provider, _) => new RichDataFieldsProvider(_document.Model.DataFields));
+
+            AddService(typeof(IRichEditDataFieldsManagerService),
+                (provider, _) => new RichEditDataFieldsManagerService(
+                    provider.GetService<IRichDataFieldsProvider>()));
+        }
+
+        protected virtual void RegisterEditorServices()
+        {
+            AddService(typeof(IRichEditFieldsManagerService), new RichEditFieldsManagerService());
+            AddService(typeof(IRichEditDocumentFieldManagerService), new RichEditDocumentFieldManagerService());
+
+            //AddService(typeof(IRichEditDocumentPropertiesManagerService),
+            //    new RichEditDocumentPropertiesManagerService(_report));
+
+            //AddService(typeof(IRichEditDocumentCustomPropertiesManagerService),
+            //    new RichEditDocumentCustomPropertiesManagerService(_report));
+
+            //AddService(typeof(IRichEditDocumentVariablePropertiesManagerService),
+            //    new RichEditDocumentVariableManagerService(_report));
+
+            //AddService(typeof(IRichEditCalculatedFieldPropertiesManagerService),
+            //    new RichEditCalculatedFieldManagerService(_report));
+        }
+
+        protected virtual void RegisterDxEditorServices()
+        {
+            // One shared instance implements both DevExpress mail-merge contracts.
+            var mailMergeDataService = new RichEditMailMergeDataService(
+                GetService<IRichEditDataFieldsManagerService>(),
+                GetService<IRichEditCalculatedFieldPropertiesManagerService>());
+
+            AddService(typeof(IFieldDataService), mailMergeDataService);
+            AddService(typeof(IMailMergeDataService), mailMergeDataService);
+            AddService(typeof(IFieldCalculatorService), new RichEditFieldCalculatorService());
+        }
+
+        protected virtual void RegisterPreviewServices()
+        {
+            AddService(typeof(IRichEditDocumentRenderingService),
+                (provider, _) => new RichEditDocumentRenderingService(
+                    provider.GetService<IRichEditDocumentFieldManagerService>()));
+
+            AddService(typeof(IRichEditMailMergeExecutionService),
+                new RichEditMailMergeExecutionService());
+
+            AddService(typeof(IRichEditUriStreamRegistrationService),
+                new RichEditUriStreamProviderManagerService());
+        }
+
+        protected virtual void RegisterReportServices()
+        {
+            //AddService(typeof(IRichReportPrintingService), new RichReportPrintingService(_report));
+            //AddService(typeof(IRichReportTemplateExportingService), new RichReportTemplateExportingService(_report));
+            //AddService(typeof(IRichReportTemplateImportingService), new RichReportTemplateImportingService(_report));
+            //AddService(typeof(IRichReportTemplatesUpgradeService), new RichReportTemplatesUpgradeService(_report));
+            //AddService(typeof(IRichReportTemplateLoadService), new RichReportTemplateLoadService(_report));
+        }
+
+        /// <summary>
+        /// Platform-specific managers override this to register WPF/other platform services.
+        /// </summary>
+        protected virtual void RegisterPlatformSpecificServices()
+        {
+
+        }
+
+        #endregion
+
+        #region Public Actions
+        public void AddService(Type serviceType, ServiceCreatorCallback callback, bool promote)
+        {
+            EnsureInitializedOrInitializing();
+            _serviceManager.AddService(serviceType, callback, promote);
+        }
+
+        public void AddService(Type serviceType, ServiceCreatorCallback callback)
+        {
+            EnsureInitializedOrInitializing();
+            _serviceManager.AddService(serviceType, callback);
+        }
+
+        public void AddService<T>(ServiceCreatorCallback callback)
+        {
+            EnsureInitializedOrInitializing();
+            _serviceManager.AddService(typeof(T), callback);
+        }
+
+        public void AddService(Type serviceType, object serviceInstance, bool promote)
+        {
+            EnsureInitializedOrInitializing();
+            _serviceManager.AddService(serviceType, serviceInstance, promote);
+        }
+
+        public void AddService<T>(object serviceInstance)
+        {
+            EnsureInitializedOrInitializing();
+            _serviceManager.AddService(typeof(T), serviceInstance);
+        }
+
+        public void AddService(Type serviceType, object serviceInstance)
+        {
+            EnsureInitializedOrInitializing();
+            _serviceManager.AddService(serviceType, serviceInstance);
+        }
+
+        public void RemoveService(Type serviceType, bool promote)
+        {
+            EnsureInitialized();
+            _serviceManager.RemoveService(serviceType, promote);
+        }
+
+        public void RemoveService(Type serviceType)
+        {
+            EnsureInitialized();
+            _serviceManager.RemoveService(serviceType);
+        }
+
+        public virtual object GetService(Type serviceType)
+        {
+            if (_disposed || _serviceManager == null)
+                return null;
+
+            return _serviceManager.GetService(serviceType);
+        }
+
+        public virtual T GetService<T>() where T : class
+        {
+            return ServiceExtensions.GetService<T>(this);
+        }
+
+        public virtual bool HasService<T>() where T : class
+        {
+            return GetService<T>() != null;
+        }
+
+        public virtual T ReplaceService<T>(T newService) where T : class
+        {
+            EnsureInitialized();
+            return ServiceExtensions.ReplaceService(this, newService);
+        }
+
+        public bool TryGetService<T>(out T service) where T : class
+        {
+            service = GetService<T>();
+            return service != null;
+        }
+
+        public void PerformWithServiceIfNotNull<T>(Action<T> callback) where T : class
+        {
+            ServiceProviderExtensions.PerformIfNotNull(this, callback);
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+
+            DisposeServiceManager();
+            _initialized = false;
+            _disposed = true;
+        }
+
+        #endregion
+
+        #region Copy Services
+        /// <summary>
+        /// Copies the services required for the preview workflow into the specified target container.
+        /// </summary>
+        /// <param name="targetContainer">The container that will inherit the required services.</param>
+        public virtual void CopyRequiredEditorPreviewServices(IServiceContainer targetContainer)
+        {
+            CopyRequiredEditorServices(targetContainer);
+        }
+
+        /// <summary>
+        /// Copies the services required for the designer workflow into the specified target container.
+        /// </summary>
+        /// <param name="targetContainer">The container that will inherit the required services.</param>
+        public virtual void CopyRequiredEditorDesignServices(IServiceContainer targetContainer)
+        {
+            CopyRequiredEditorServices(targetContainer);
+        }
+
+        /// <summary>
+        /// Copies all services required by the report (manager services, data providers, and DevExpress built-in
+        /// services) into the specified target container so that the target can operate independently.
+        /// </summary>
+        /// <param name="targetContainer">The container that will inherit the required services.</param>
+        public virtual void CopyRequiredEditorServices(IServiceContainer targetContainer)
+        {
+            if (targetContainer == null)
+                throw new ArgumentNullException(nameof(targetContainer));
+
+            EnsureInitialized();
+
+            targetContainer.InheritService<IRichEditDocumentVariablePropertiesManagerService>(this);
+            targetContainer.InheritService<IRichEditDocumentPropertiesManagerService>(this);
+            targetContainer.InheritService<IRichEditDocumentCustomPropertiesManagerService>(this);
+            targetContainer.InheritService<IRichEditCalculatedFieldPropertiesManagerService>(this);
+            targetContainer.InheritService<IRichEditFieldsManagerService>(this);
+
+            targetContainer.InheritService<IRichDataFieldsProvider>(this);
+            targetContainer.InheritService<IRichEditDataFieldsManagerService>(this);
+
+            // built in devexpress services
+            targetContainer.InheritService<IFieldDataService>(this);
+            targetContainer.InheritService<IMailMergeDataService>(this);
+            targetContainer.InheritService<IFieldCalculatorService>(this);
+        }
+        #endregion
+
+        #region Privet Actions
+        private void EnsureInitializedOrInitializing()
+        {
+            ThrowIfDisposed();
+            if (_serviceManager == null)
+                throw new InvalidOperationException("The report manager has not been initialized.");
+        }
+
+        private void EnsureInitialized()
+        {
+            ThrowIfDisposed();
+            if (!_initialized)
+                throw new InvalidOperationException("The report manager has not been initialized.");
+        }
+
+        private void ThrowIfDisposed()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(GetType().Name);
+        }
+
+        private void DisposeServiceManager()
+        {
+            if (_serviceManager != null)
+            {
+                _serviceManager.Dispose();
+                _serviceManager = null;
+            }
+        }
+        #endregion
+    }
+}

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace ISoft_RichReports.Models
+namespace ISoft.RichReports.Models
 {
     public interface IRichReportTemplatePreviewItem
     {
@@ -13,6 +13,8 @@ namespace ISoft_RichReports.Models
         DateTime? ModifiedDate { get; }
 
         byte[] Content { get;}
+
+        string Version { get; }
 
         Guid? OwnerId { get; }
 

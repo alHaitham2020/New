@@ -15,16 +15,16 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:isoftUtls="http://schemas.ISoft.com/winfx/2008/xaml/utils"
                     xmlns:Isoftui="http://schemas.ISoft.com/winfx/2008/xaml/core/ui" 
-                    xmlns:localt="clr-namespace:ISoft.RichReportDesigner.UI.Markup.ThemeResources"
-                    xmlns:localex="clr-namespace:ISoft.RichReportDesigner.UI.Markup.Extensions"
-                    xmlns:localc="clr-namespace:ISoft.RichReportDesigner.UI.Controls" 
-                    xmlns:richcore="http://schemas.ISoft.com/winfx/2008/xaml/richReportDesigner/core"
+                    xmlns:localt="clr-namespace:ISoft.Wpf.RichReports.Markup.ThemeResources"
+                    xmlns:localex="clr-namespace:ISoft.Wpf.RichReports.Markup.Extensions"
+                    xmlns:localc="clr-namespace:ISoft.Wpf.RichReports.Controls" 
+                    xmlns:richcore="http://schemas.ISoft.com/winfx/2008/xaml/richReports/core"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     
     <Style x:Key="RibbonCategory_FieldsTools" TargetType="{x:Type dxr:RibbonPageCategory}">
         <Setter Property="Caption" Value="أدوات الحقل"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ToolsFieldsCommandGroup.IsVisible}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ToolsFieldsCommandGroup.IsVisible}"/>
         <Setter Property="SelectedPageOnCategoryShowing" Value="None"/>
     </Style>
 
@@ -32,16 +32,16 @@
         <Setter Property="Content" Value="إدارة الحقول المحسوبة"/>
         <Setter Property="Glyph" Value="{Binding Source={dx:DXImage SvgImages/Spreadsheet/PivotTableCalculationsFieldsItemsSetsGroup.svg}}"/>
         <Setter Property="LargeGlyph" Value="{Binding Source={dx:DXImage SvgImages/Spreadsheet/PivotTableCalculationsFieldsItemsSetsGroup.svg}}"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ShowCalculatedFieldsEditorForm.IsVisible}"/>
-        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ShowCalculatedFieldsEditorForm.IsEnable}"/>
-        <Setter Property="Command" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ShowCalculatedFieldsEditorForm}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ShowCalculatedFieldsEditorForm.IsVisible}"/>
+        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ShowCalculatedFieldsEditorForm.IsEnable}"/>
+        <Setter Property="Command" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ShowCalculatedFieldsEditorForm}"/>
     </Style>
     
     <Style x:Key="RibbonItem_FieldTools_ChangeFieldBarcodeType" TargetType="{x:Type dxb:BarEditItem}">
         <Setter Property="Content" Value="النوع"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.IsVisible}"/>
-        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.IsEnable}"/>
-        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.EditValue}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.IsVisible}"/>
+        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.IsEnable}"/>
+        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.EditValue}"/>
         <Setter Property="EditWidth" Value="150 "/>
         <Setter Property="EditSettings">
             <Setter.Value>
@@ -52,9 +52,9 @@
 
     <Style x:Key="RibbonItem_FieldTools_Formating_ChangeFieldDateTimeFormat" TargetType="{x:Type dxb:BarEditItem}">
         <Setter Property="Content" Value="تنسيق"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.IsVisible}"/>
-        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.IsEnable}"/>
-        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.EditValue}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.IsVisible}"/>
+        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.IsEnable}"/>
+        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.EditValue}"/>
         <Setter Property="EditWidth" Value="150 "/>
         <Setter Property="EditSettings">
             <Setter.Value>
@@ -74,9 +74,9 @@
 
     <Style x:Key="RibbonItem_FieldTools_Formating_ChangeFieldNumericFormat" TargetType="{x:Type dxb:BarEditItem}">
         <Setter Property="Content" Value="تنسيق"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.IsVisible}"/>
-        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.IsEnable}"/>
-        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.EditValue}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.IsVisible}"/>
+        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.IsEnable}"/>
+        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.EditValue}"/>
         <Setter Property="EditWidth" Value="150 "/>
         <Setter Property="EditSettings">
             <Setter.Value>
@@ -99,9 +99,9 @@
         <Setter Property="BarItemDisplayMode" Value="ContentAndGlyph"/>
         <Setter Property="Glyph" Value="{Binding Source={dx:DXImage SvgImages/Dashboards/GridColumnWidth.svg}}"/>
         <Setter Property="LargeGlyph" Value="{Binding Source={dx:DXImage SvgImages/Dashboards/GridColumnWidth.svg}}"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageWidth.IsVisible}"/>
-        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageWidth.IsEnable}"/>
-        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageWidth.EditValue}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageWidth.IsVisible}"/>
+        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageWidth.IsEnable}"/>
+        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageWidth.EditValue}"/>
         <Setter Property="EditSettings">
             <Setter.Value>
                 <Isoftui:ExtendedSpinEditSettings  AllowDefaultButton="False"
@@ -124,9 +124,9 @@
         <Setter Property="BarItemDisplayMode" Value="ContentAndGlyph"/>
         <Setter Property="Glyph" Value="{Binding Source={dx:DXImage SvgImages/Scheduling/CellsAutoHeight.svg}}"/>
         <Setter Property="LargeGlyph" Value="{Binding Source={dx:DXImage SvgImages/Scheduling/CellsAutoHeight.svg}}"/>
-        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageHeight.IsVisible}"/>
-        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageHeight.IsEnable}"/>
-        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageHeight.EditValue}"/>
+        <Setter Property="IsVisible" Value="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageHeight.IsVisible}"/>
+        <Setter Property="IsEnabled" Value="{Binding RelativeSource={RelativeSource Self},Mode=OneWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageHeight.IsEnable}"/>
+        <Setter Property="EditValue" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldImageHeight.EditValue}"/>
         <Setter Property="EditSettings">
             <Setter.Value>
                 <Isoftui:ExtendedSpinEditSettings  AllowDefaultButton="False"
@@ -155,7 +155,7 @@
         <Setter Property="Content" Value="تمييز الحقول"/>
         <Setter Property="Glyph" Value="{Binding Source={dx:DXImage SvgImages/Snap/HighlightFields.svg}}"/>
         <Setter Property="LargeGlyph" Value="{Binding Source={dx:DXImage SvgImages/Snap/HighlightFields.svg}}"/>
-        <Setter Property="IsChecked" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:XpfRichEditorControl.RichEdit).FieldHighlightingEnabled}"/>
+        <Setter Property="IsChecked" Value="{Binding RelativeSource={RelativeSource Self},Mode=TwoWay, Path=(localc:RichReportDesignerEditorControl.RichEdit).FieldHighlightingEnabled}"/>
     </Style>
 
     <ControlTemplate x:Key="DesignerRibbonTemplate" TargetType="{x:Type Control}">
@@ -164,6 +164,7 @@
                                dx:XamlHelper.Name="{x:Static dxre:DefaultBarItemNames.RibbonControl}"
                                ToolbarShowMode="ShowAbove" 
                                ShowApplicationButton="True"
+                               HideEmptyGroups="True"
                                Style="{Isoftui:RibbonThemeResource ResourceId=Ribbon_CommonRibbonStyle}">  
 
                 <dxmvvm:Interaction.Behaviors>
@@ -245,7 +246,7 @@
                                 <dxr:BackstageTabItem.ControlPane>
                                     <dx:BackgroundPanel>
                                         <StackPanel Margin="40" HorizontalAlignment="Left" Width="400" Orientation="Vertical">
-                                            <Label  Margin="0,0,0,10" Content="حفظ بإسم" FontSize="20" FontWeight="SemiBold"/>
+                                            <Label  Margin="0,0,0,10" Content="{Isoftui:UILocalizedStringId StringId=Bars_SaveAsButtonText}" FontSize="20" FontWeight="SemiBold"/>
                                             <dxe:TextEdit VerticalContentAlignment="Center"  Height="30" Margin="0,0,0,10" FontSize="12" FontWeight="SemiBold" 
                                                    x:Name="txtSaveFileName" 
                                                    NullText="إدخل إسم النمط"
@@ -849,13 +850,13 @@
                         <dxr:RibbonPage.GroupCollectionTemplate>
                             <DataTemplate>
                                 <ItemsControl>
-                                    <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Formating_DateTime" Caption="التاريخ والوقت" IsVisible="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.IsVisible}">
+                                    <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Formating_DateTime" Caption="التاريخ والوقت" IsVisible="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldDateTimeFormat.IsVisible}">
                                         <dxb:BarEditItem dx:XamlHelper.Name="RibbonItem_FieldTools_Formating_ChangeFieldDateTimeFormat" Style="{StaticResource RibbonItem_FieldTools_Formating_ChangeFieldDateTimeFormat}"/>
                                     </dxr:RibbonPageGroup>
-                                    <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Formating_Numeric" Caption="الأرقام" IsVisible="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.IsVisible}">
+                                    <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Formating_Numeric" Caption="الأرقام" IsVisible="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldNumericFormat.IsVisible}">
                                         <dxb:BarEditItem dx:XamlHelper.Name="RibbonItem_FieldTools_Formating_ChangeFieldNumericFormat" Style="{StaticResource RibbonItem_FieldTools_Formating_ChangeFieldNumericFormat}"/>
                                     </dxr:RibbonPageGroup>
-                                    <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Barcode" Caption="الباركود" IsVisible="{Binding RelativeSource={RelativeSource Self}, Path=(localc:XpfRichEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.IsVisible}">
+                                    <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Barcode" Caption="الباركود" IsVisible="{Binding RelativeSource={RelativeSource Self}, Path=(localc:RichReportDesignerEditorControl.RichEdit).XpfCommandProvider.ChangeFieldBarcodeType.IsVisible}">
                                         <dxb:BarEditItem dx:XamlHelper.Name="RibbonItem_FieldTools_ChangeFieldBarcodeType" Style="{StaticResource RibbonItem_FieldTools_ChangeFieldBarcodeType}"/>
                                     </dxr:RibbonPageGroup>
                                     <dxr:RibbonPageGroup dx:XamlHelper.Name="RibbonCategory_FieldTools_Size" Caption="حجم">

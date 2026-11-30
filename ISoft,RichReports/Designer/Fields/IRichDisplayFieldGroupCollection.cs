@@ -6,8 +6,6 @@ namespace ISoft.RichReports.Designer.Fields
     {
         internal void LoadFromSource(IEnumerable<IRichDisplayFieldGroup> source);
 
-        internal void Clear();
-
         internal void InvalidateCache();
     }
 }

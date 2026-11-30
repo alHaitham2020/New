@@ -4,17 +4,17 @@
                     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
                     xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
                     xmlns:dxbt="http://schemas.devexpress.com/winfx/2008/xaml/bars/themekeys"
-                    xmlns:localt="clr-namespace:ISoft.RichReportDesigner.UI.Markup.ThemeResources" 
+                    xmlns:localt="clr-namespace:ISoft.Wpf.RichReports.Markup.ThemeResources" 
                     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-                    xmlns:localc="clr-namespace:ISoft.RichReportDesigner.UI.Controls">
+                    xmlns:localc="clr-namespace:ISoft.Wpf.RichReports.Controls">
 
-    <Style x:Key="GalleryItemCardStyle" TargetType="{x:Type materialDesign:Card}" BasedOn="{StaticResource {x:Type materialDesign:Card}}">
+    <!--<Style x:Key="GalleryItemCardStyle" TargetType="{x:Type materialDesign:Card}" BasedOn="{StaticResource {x:Type materialDesign:Card}}">
         <Setter Property="SnapsToDevicePixels" Value="true"/>
         <Setter Property="OverridesDefaultStyle" Value="true"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="Opacity" Value="1"/>
         <Setter Property="Margin" Value="3"/>
-        <!--<Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform">
             <Setter.Value>
                 <ScaleTransform/>
@@ -45,8 +45,26 @@
                     </Storyboard>
                 </BeginStoryboard>
             </EventTrigger>
-        </Style.Triggers>-->
-    </Style>
+        </Style.Triggers>
+    </Style>-->
+
+    <!--<dxb:GalleryItemStyle x:Key="GalleryItemStyle" 
+                           Caption_Source="{Binding DisplayName}"
+                           Glyph_Source="{Binding Glyph}" 
+                           Command_Source="{Binding RelativeSource={RelativeSource AncestorType=UserControl},Path=DataContext.OpenItemCommand}"
+                           CommandParameter_Source="{Binding Id}"/>-->
+
+    <!--<ControlTemplate x:Key="GalleryItemBorderTemplate" TargetType="{x:Type dxb:ItemBorderControl}">
+     <materialDesign:Card  
+               x:Name="PART_ItemCard" 
+               Style="{DynamicResource GalleryItemCardStyle}"
+               UniformCornerRadius="10" 
+               VerticalAlignment="Stretch"
+               HorizontalAlignment="Stretch"
+               materialDesign:ShadowAssist.ShadowDepth="Depth2">
+         <ContentPresenter Margin="5"/>
+     </materialDesign:Card>
+ </ControlTemplate>-->
 
     <DataTemplate x:Key="{localt:RichDesignerViewThemeKey ResourceId=GroupCaptionTemplate}">
         <Isoftui:ThemedBorderContentControl CornerRadius="5" Padding="2" AppearanceType="Primary">
@@ -127,31 +145,12 @@
         </Isoftui:BusyIndicatorContentControl>
     </DataTemplate>
 
-    <!--<dxb:GalleryItemStyle x:Key="GalleryItemStyle" 
-                              Caption_Source="{Binding DisplayName}"
-                              Glyph_Source="{Binding Glyph}" 
-                              Command_Source="{Binding RelativeSource={RelativeSource AncestorType=UserControl},Path=DataContext.OpenItemCommand}"
-                              CommandParameter_Source="{Binding Id}"/>-->
-
-    <!--<ControlTemplate x:Key="GalleryItemBorderTemplate" TargetType="{x:Type dxb:ItemBorderControl}">
-        <materialDesign:Card  
-                  x:Name="PART_ItemCard" 
-                  Style="{DynamicResource GalleryItemCardStyle}"
-                  UniformCornerRadius="10" 
-                  VerticalAlignment="Stretch"
-                  HorizontalAlignment="Stretch"
-                  materialDesign:ShadowAssist.ShadowDepth="Depth2">
-            <ContentPresenter Margin="5"/>
-        </materialDesign:Card>
-    </ControlTemplate>-->
-
     <ControlTemplate x:Key="GalleryItemGlyphBorderTemplate" TargetType="{x:Type dxb:ItemBorderControl}">
         <Border CornerRadius="5" BorderBrush="#5192969C" BorderThickness="1">
             <ContentPresenter Margin="5"/>
         </Border>
     </ControlTemplate>
 
-    
     <Style x:Key="{localt:RichDesignerViewThemeKey ResourceId=GalleryStyle}" TargetType="dxb:Gallery">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="AllowFilter" Value="False"/>

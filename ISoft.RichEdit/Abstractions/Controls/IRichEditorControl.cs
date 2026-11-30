@@ -1,4 +1,7 @@
-﻿using System.Drawing;
+﻿using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.API.Layout;
+using DevExpress.XtraRichEdit.API.Native;
+using System.Drawing;
 using System.IO;
 
 namespace ISoft.RichEdit.Abstractions.Controls
@@ -11,9 +14,9 @@ namespace ISoft.RichEdit.Abstractions.Controls
 
         float DpiY { get; }
 
-        internal DevExpress.XtraRichEdit.Model.DocumentModel DocumentModel { get; }
+        DevExpress.XtraRichEdit.Model.DocumentModel DocumentModel { get; }
 
-        DocumentLayout DocumentLayout { get; }
+        DevExpress.XtraRichEdit.API.Layout.DocumentLayout DocumentLayout { get; }
 
         DocumentLayoutUnit LayoutUnit { get; }
 

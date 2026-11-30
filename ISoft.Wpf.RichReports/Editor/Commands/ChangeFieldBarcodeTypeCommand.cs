@@ -1,4 +1,12 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.Office.Barcode;
+using ISoft.RichEdit.Documents.Fields;
+using ISoft.RichEdit.Fields.Instructions;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class ChangeFieldBarcodeTypeCommand : ChangeFieldSwitchValueCommand<BarcodeType>
     {
@@ -16,9 +24,9 @@
         {
             if (field == null) return false;
 
-            return field.Parent == null && 
-                  (field.CachedFieldType == MergefieldField.FieldType || 
-                   field.CachedFieldType == RichExpressionEditorCalculatedField.FieldType); // not nested field 
+            // is not inner field (field.Parent == null or use (field.GetFieldLocation() == FieldLocation.OrdinaryText))
+            return field.Parent == null && // not nested field 
+                   RichEditFieldHelper.IsSupportBarcode(field.CachedFieldType);
         }
 
         protected override void ChangeValueCore(IValueBasedCommandUIState<BarcodeType> state)
@@ -26,5 +34,4 @@
             UpdateSwitchValue(Field, state);
         }
     }
-
 }

@@ -132,4 +132,19 @@
   <data name="RichReportStringId.ReportProperties_AppVersion" xml:space="preserve">
     <value>Application Version</value>
   </data>
+  <data name="RichReportStringId.Designer_Fields_SystemFieldsGroupDisplayName" xml:space="preserve">
+    <value>System Fields</value>
+  </data>
+  <data name="RichReportStringId.Designer_Fields_DocumentFieldsGroupDisplayName" xml:space="preserve">
+    <value>Document Fields</value>
+  </data>
+  <data name="RichReportStringId.Designer_Fields_CustomFieldsGroupDisplayName" xml:space="preserve">
+    <value>Custom Fields</value>
+  </data>
+  <data name="RichReportStringId.Designer_Fields_VariableFieldsGroupDisplayName" xml:space="preserve">
+    <value>Variable Fields</value>
+  </data>
+  <data name="RichReportStringId.Designer_Fields_CalculatedFieldsGroupDisplayName" xml:space="preserve">
+    <value>Calculated Fields</value>
+  </data>
 </root>

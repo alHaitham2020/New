@@ -1,6 +1,9 @@
-﻿using ISoft.RichReports.Designer.Fields;
+﻿using ISoft.RichReports.Abstractions.Editor;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.RichReports.Designer.Fields;
 using ISoft.RichReports.Models.Reports;
 using System;
+using System.Threading.Tasks;
 
 namespace ISoft.RichReports.Designer
 {
@@ -12,13 +15,28 @@ namespace ISoft.RichReports.Designer
 
         bool IsReady { get; }
 
+        IRichReportDesignerInnerEditor InnerEditor { get; }
+
         IRichDisplayFieldGroupCollection DisplayFields { get; }
 
         IRichReport Report { get; }
 
         IRichReportTemplate ActiveReportTemplate { get; }
 
-        void HandleException(Exception ex);
+        /// <summary>
+        /// Find a service from current active report
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
+        T GetService<T>() where T : class;
+
+        Task ShowPreviewAsync();
+
+        bool CanShowPreview();
+
+        Task SaveAsync();
+
+        bool CanSave();
 
         void OnCalculatedDisplayFieldChanged(string fieldName);
 
@@ -26,7 +44,6 @@ namespace ISoft.RichReports.Designer
 
         bool CanRemoveCalculatedField(string fieldName);
 
-        T GetService<T>() where T : class;
+        void HandleException(Exception ex);
     }
-
 }

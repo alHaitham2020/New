@@ -1,4 +1,8 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class RichShowCalculatedFieldsEditorFormCommand : RichEditMenuItemSimpleCommandBase
     {
@@ -12,6 +16,16 @@
         protected override void ExecuteCore()
         {
             Control.ShowCalculatedFieldsForm();
+        }
+
+        protected override void UpdateUIStateCore(ICommandUIState state)
+        {
+            CheckExecutedAtUIThread();
+            ApplyCommandRestrictionOnEditableControl(state, DocumentModel.DocumentCapabilities.Fields);
+            if (state.Enabled)
+            {
+                state.Enabled = Control.Designer.Report?.CalculatedFieldStorage != null;
+            }
         }
     }
 }

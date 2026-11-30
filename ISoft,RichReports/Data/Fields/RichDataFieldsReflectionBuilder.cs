@@ -2,8 +2,12 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Collections.Concurrent;
-using ISoft.RichReports.Data.Fields;
 using ISoft.RichReports.Data.Annotations;
+using ISoft.Utils.Enumrations;
+using ISoft.Utils.Helpers;
+using ISoft.Utils.Extentions;
+using ISoft.Utils.DataAnnotations;
+using ISoft.RichEdit.Fields.Formatting;
 
 namespace ISoft.RichReports.Data.Fields
 {
@@ -350,7 +354,7 @@ namespace ISoft.RichReports.Data.Fields
         /// Determines the default format for a property.
         /// Uses attribute-specified format or falls back to default based on type.
         /// </summary>
-        private RichFieldFormat? GetPropertyDefaultFormat(Type underlyingType, RichDataFieldAttribute attribute, RichDataFieldFormatAttributeBase formatAttribute)
+        private RichEditFieldFormat? GetPropertyDefaultFormat(Type underlyingType, RichDataFieldAttribute attribute, RichDataFieldFormatAttributeBase formatAttribute)
         {
             if (!_options.AllowUseDefaultFormat)
                 return null;

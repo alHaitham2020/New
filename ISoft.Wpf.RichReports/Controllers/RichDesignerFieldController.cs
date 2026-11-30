@@ -1,4 +1,13 @@
-﻿using ISoft.Wpf.RichReports.Controls;
+﻿using DevExpress.XtraRichEdit.API.Native;
+using ISoft.Mvvm.Helpers;
+using ISoft.RichEdit.Documents.Native;
+using ISoft.RichEdit.Extensions;
+using ISoft.RichEdit.Services.Abstractions;
+using ISoft.RichReports.Constants;
+using ISoft.RichReports.Designer.Fields;
+using ISoft.Utils.Helpers;
+using ISoft.Wpf.RichReports.Controls;
+using System;
 using System.Drawing;
 
 namespace ISoft.Wpf.RichReports.Controllers
@@ -7,81 +16,33 @@ namespace ISoft.Wpf.RichReports.Controllers
     {
         private readonly IRichReportDesignerControl _designer;
 
-        private Document Document => _designer.Editor.Document;
+        private Document Document => _designer.InnerEditor.Document;
 
-        private IRichFieldManagerService FieldManagerService => _designer.GetService<IRichFieldManagerService>();
+        private IRichEditDocumentFieldManagerService FieldManagerService => _designer.GetService<IRichEditDocumentFieldManagerService>();
 
-        private bool HighlightingEnabled => _designer.Editor.FieldHighlightingEnabled;
+        private bool HighlightingEnabled => _designer.InnerEditor.FieldHighlightingEnabled;
 
         public RichDesignerFieldController(IRichReportDesignerControl designer)
         {
             _designer = designer ?? throw new ArgumentNullException(nameof(designer));
         }
 
-        // ── Calculated-field callbacks (invoked by the designer) ───
-        public void OnCalculatedFieldChanged(string fieldName)
-        {
-            _designer.Report.OnCalculatedFieldChanged(fieldName);
-
-            var fieldProperty = _designer.Report.CalculatedFieldProperties.FindByName(fieldName);
-            if (fieldProperty == null) return;
-
-            var group = _designer.DisplayFields
-                            .FindGroupByCategory(RichDisplayFieldGroupCategory.CalculatedFields)
-                            as RichDisplayFieldGroup;
-
-            if (group == null) return;
-
-            group.AddCalculatedPropertyField(fieldProperty);
-
-            var field = group.Fields.FindByFieldProperty(fieldName);
-            if (field == null) return;
-
-            UpdateDocumentField(field);
-            _designer.DisplayFields.InvalidateCache();
-        }
-
-        public void OnCalculatedFieldRemoved(string fieldName)
-        {
-            _designer.Report.OnCalculatedFieldRemoved(fieldName);
-
-            var group = _designer.DisplayFields
-                            .FindGroupByCategory(RichDisplayFieldGroupCategory.CalculatedFields)
-                            as RichDisplayFieldGroup;
-
-            if (group == null) return;
-
-            var field = group.Fields.FindByFieldProperty(fieldName);
-            if (field == null) return;
-
-            group.RemoveField(field);
-            _designer.DisplayFields.InvalidateCache();
-        }
-
-        public bool CanRemoveCalculatedField(string fieldName)
-        {
-            var group = _designer.DisplayFields.FindGroupByCategory(RichDisplayFieldGroupCategory.CalculatedFields);
-            if (group == null) return true;
-
-            var field = group.Fields.FindByFieldProperty(fieldName);
-            return field == null || !IsDocumentContainsField(field);
-        }
-
         #region Public API — Formatting
 
         public void ClearHighlightsFields()
         {
-            //if (HighlightingEnabled) return;
-
             Document.ExecuteOperation(doc =>
             {
-                foreach (var result in FieldManagerService.FindAllDocumentFields(Document))
+                FieldManagerService.ExecuteWithDocumentFields(doc, (sd, result) =>
                 {
-                    var display = _designer.DisplayFields.FindFieldByKey(result.FieldCode.FieldKey);
-                    if (display == null) continue;
+                    result.Field.Update();
 
-                    ClearFieldHighlight(result.Field, display.BackgroundColor);
-                }
+                    var display = _designer.DisplayFields.FindField(result.FieldCode);
+                    if (display != null)
+                    {
+                        ClearFieldHighlight(sd, result.Field, display.BackgroundColor);
+                    }
+                });
             });
         }
 
@@ -91,28 +52,23 @@ namespace ISoft.Wpf.RichReports.Controllers
 
             Document.ExecuteOperation(doc =>
             {
-                foreach (var result in FieldManagerService.FindAllDocumentFields(doc))
+                FieldManagerService.ExecuteWithDocumentFields(doc, (sd, result) =>
                 {
                     result.Field.Update();
 
-                    var display = _designer.DisplayFields.FindFieldByKey(result.FieldCode.FieldKey);
-                    if (display == null) continue;
-
-                    SetFieldHighlight(result.Field, display.BackgroundColor);
-                }
+                    var display = _designer.DisplayFields.FindField(result.FieldCode);
+                    if (display != null)
+                    {
+                        SetFieldHighlight(sd, result.Field, display.BackgroundColor);
+                    }
+                });
             });
-        }
-
-        public void RefreshHighlightsFields()
-        {
-            ClearHighlightsFields();
-            HighlightsFields();
         }
 
         /// <summary>Returns true if the given field (by FieldKey) exists in the document.</summary>
         public bool IsDocumentContainsField(IRichDisplayField displayField)
             => displayField != null
-               && FieldManagerService.IsDocumentContainsField(Document, c => c.FieldKey == displayField.FieldKey);
+               && FieldManagerService.IsDocumentContainsField(Document, displayField);
 
         /// <summary>Re-applies formatting for a single field across all its occurrences.</summary>
         public void UpdateDocumentField(IRichDisplayField displayField)
@@ -121,7 +77,7 @@ namespace ISoft.Wpf.RichReports.Controllers
 
             Document.ExecuteOperation(doc =>
             {
-                var matches = FieldManagerService.FindDocumentFields(doc, c => c.FieldKey == displayField.FieldKey);
+                var matches = FieldManagerService.FindDocumentFields(doc, displayField);
 
                 foreach (var result in matches)
                 {
@@ -136,7 +92,7 @@ namespace ISoft.Wpf.RichReports.Controllers
         #region Public API — Insertion
 
         /// <summary>Inserts a field at the current caret position.</summary>
-        public void InsertField(IRichDisplayField field)
+        public void InsertFieldAtCaretPosition(IRichDisplayField field)
             => InsertField(field, Document.CaretPosition);
 
         /// <summary>Inserts a field at an explicit document position (used by drag &amp; drop).</summary>
@@ -160,55 +116,75 @@ namespace ISoft.Wpf.RichReports.Controllers
         #endregion
 
         #region Private — Formatting helpers
+
+        private void ClearFieldHighlight(SubDocument sd, Field field, Color color)
+        {
+            var parentOrField = field.GetTopLevelParent();
+            ClearHighlight(sd, parentOrField.ResultRange, color);
+        }
+
+        private void SetFieldHighlight(Field field, Color color)
+        {
+            var parentOrField = field.GetTopLevelParent();
+            UpdateHighlight(parentOrField.ResultRange, color);
+        }
+
+        private void SetFieldHighlight(SubDocument sd, Field field, Color color)
+        {
+            var parentOrField = field.GetTopLevelParent();
+            UpdateHighlight(sd, parentOrField.ResultRange, color);
+        }
+
+        /// <summary>Applies a highlight color to a range (no-op if range or highlighting disabled).</summary>
+        private void UpdateHighlight(DocumentRange range, Color color)
+        {
+            if (range == null || !HighlightingEnabled) return;
+
+            range.DoWithSubDocument(d =>
+            {
+                UpdateHighlight(d, range, color);
+            });
+        }
+
+        private void UpdateHighlight(SubDocument sd, DocumentRange range, Color color)
+        {
+            if (range == null || !HighlightingEnabled) return;
+
+            var cp = sd.BeginUpdateCharacters(range);
+            try
+            {
+                cp.HighlightColor = color;
+            }
+            finally
+            {
+                sd.EndUpdateCharacters(cp);
+            }
+        }
+
         private void ClearHighlight(DocumentRange range, Color color)
         {
             if (range == null) return;
 
             range.DoWithSubDocument(d =>
             {
-                var cp = d.BeginUpdateCharacters(range);
-                try
-                {
-                    cp.HighlightColor = cp.HighlightColor == color ? d.PageBackColor : cp.BackColor;
-                }
-                finally
-                {
-                    d.EndUpdateCharacters(cp);
-                }
+               ClearHighlight(d, range, color);
             });
         }
 
-        private void ClearFieldHighlight(Field field, Color color)
+        private void ClearHighlight(SubDocument sd,DocumentRange range, Color color)
         {
-            var parentOrField = field.GetTopLevelParent();
-            ClearHighlight(parentOrField.ResultRange, color);
-        }
+            if (range == null) return;
 
-        private void SetFieldHighlight(Field field, Color color)
-        {
-            var parentOrField = field.GetTopLevelParent();
-            SetHighlight(parentOrField.ResultRange, color);
-        }
-
-        /// <summary>Applies a highlight color to a range (no-op if range or highlighting disabled).</summary>
-        private void SetHighlight(DocumentRange range, Color color)
-        {
-            if (range == null || !HighlightingEnabled) return;
-
-            range.DoWithSubDocument(d =>
+            var cp = sd.BeginUpdateCharacters(range);
+            try
             {
-                var cp = d.BeginUpdateCharacters(range);
-                try
-                {
-                    cp.HighlightColor = color;
-                }
-                finally
-                {
-                    d.EndUpdateCharacters(cp);
-                }
-            });
+                cp.HighlightColor = cp.HighlightColor == color ? sd.PageBackColor : cp.BackColor;
+            }
+            finally
+            {
+                sd.EndUpdateCharacters(cp);
+            }
         }
-
         #endregion
 
         #region Private — Insertion core

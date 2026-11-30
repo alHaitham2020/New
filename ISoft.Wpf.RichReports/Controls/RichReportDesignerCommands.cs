@@ -1,4 +1,12 @@
-﻿namespace ISoft.Wpf.RichReports.Controls
+﻿using DevExpress.Mvvm;
+using DevExpress.Utils;
+using ISoft.RichReports.Models;
+using ISoft.Utils.DataModel;
+using ISoft.Utils.Helpers;
+using System;
+using System.Collections.Generic;
+
+namespace ISoft.Wpf.RichReports.Controls
 {
     public class RichReportDesignerCommands : ObservableObject
     {
@@ -58,7 +66,7 @@
                 [DesignerCommandId.SaveAsCommand] = CommandsFactory.CreateAsyncCommand<string>(Designer.SaveAsAsync, Designer.CanSaveAs),
                 [DesignerCommandId.ShowPreviewCommand] = CommandsFactory.CreateAsyncCommand(Designer.ShowPrintPreviewAsync, Designer.CanShowPreview),
                 [DesignerCommandId.ImportCommand] = CommandsFactory.CreateAsyncCommand(Designer.ImportAsync, Designer.CanImport),
-                [DesignerCommandId.ExportCommand] = CommandsFactory.CreateCommand(Designer.Export, Designer.CanExport),
+                [DesignerCommandId.ExportCommand] = CommandsFactory.CreateAsyncCommand(Designer.ExportAsync, Designer.CanExport),
             };
         }
 

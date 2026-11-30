@@ -1,4 +1,7 @@
-﻿using System.Windows;
+﻿using DevExpress.Mvvm.UI.Native;
+using ISoft.RichReports.Designer.Fields;
+using System.Collections.Generic;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace ISoft.Wpf.RichReports.Controls

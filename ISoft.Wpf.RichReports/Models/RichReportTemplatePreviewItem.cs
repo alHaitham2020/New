@@ -1,4 +1,12 @@
-﻿using ISoft.Wpf.RichReports.Services.Preview;
+﻿using DevExpress.Mvvm.DataAnnotations;
+using DevExpress.Mvvm.POCO;
+using ISoft.Mvvm.Helpers;
+using ISoft.Utils.Data.AsyncData;
+using ISoft.Utils.DataModel;
+using ISoft.Utils.Helpers;
+using ISoft.Wpf.RichReports.Preview;
+using System;
+using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -24,6 +32,8 @@ namespace ISoft.Wpf.RichReports.Models
         public Guid? OwnerId { get; set; }
 
         public string OwnerName { get; set; }
+
+        public string Version { get; set; }
 
         public virtual bool IsLoading { get; set; }
 

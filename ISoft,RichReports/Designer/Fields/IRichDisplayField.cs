@@ -1,14 +1,17 @@
-﻿using ISoft.RichReports.Fields;
+﻿using ISoft.RichEdit.Fields.Codes;
+using ISoft.RichEdit.Fields.Core;
+using ISoft.RichReports.Core.Abstractions.Fields;
+using ISoft.RichReports.Fields;
 
 namespace ISoft.RichReports.Designer.Fields
 {
-    public interface IRichDisplayField : IRichFieldNode, IRichFieldHighlightInfo
+    public interface IRichDisplayField : IRichFieldNode, IRichFieldHighlightInfo, ISupportRichFieldCodeEqualityComparer
     {
         new IRichDisplayFieldGroup ParentGroup { get; }
 
-        RichEditFieldType FieldType { get; }
+        RichEditFieldInfo FieldInfo { get; }
 
-        RichEditFieldKey FieldKey { get; }
+        RichEditFieldType FieldType { get; }
 
         bool IsNestedPictureField { get; }
 

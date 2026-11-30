@@ -1,0 +1,586 @@
+﻿<Isoftui:WizardControlView  x:Class="ISoft.Wpf.RichReports.Views.RichReportTemplateImportWizard"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                            xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+                            xmlns:dxd="http://schemas.devexpress.com/winfx/2008/xaml/core"
+                            xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+                            xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+                            xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+                            xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+                            xmlns:Isoftui="http://schemas.ISoft.com/winfx/2008/xaml/core/ui"   
+                            xmlns:isoftWind="http://schemas.ISoft.com/winfx/2008/xaml/windows"
+                            xmlns:vm="clr-namespace:ISoft.Wpf.RichReports.ViewModels" 
+                            xmlns:val="clr-namespace:ISoft.RichReports.Validation;assembly=ISoft.RichReports"
+                            DataContext="{dxmvvm:ViewModelSource Type={x:Type vm:RichReportTemplateImportWizardViewModel}}"
+                            mc:Ignorable="d" 
+                            Isoftui:ViewAssist.WindowStyleType="Tool"
+                            Isoftui:ViewAssist.WindowWidth="800" 
+                            Isoftui:ViewAssist.WindowHeight="550"
+                            Isoftui:ThemeAppearanceFontAssist.ApplyThemeFontToAll="True"
+                            Isoftui:ThemeAppearanceLayoutAssist.ApplyThemeToLayoutItems="True">
+
+    <Isoftui:WizardControlView.Resources>
+        
+        <DataTemplate DataType="{x:Type vm:RichReportTemplateImportOptionsPage}">
+            <Isoftui:WizardPageContentControl Header="مرحباً بك في معالج إستيراد التصاميم">
+
+                <dxlc:LayoutControl>
+
+                    <dxlc:LayoutGroup Orientation="Vertical" ItemSpace="14">
+
+                        <!-- ===== Intro ===== -->
+                        <dxlc:LayoutItem>
+                            <TextBlock TextWrapping="Wrap"
+                               FontWeight="SemiBold"
+                               Text="يُستخدم هذا المعالج لإستيراد تصميم من ملف خارجي. اختر ملف التصميم ثم اتبع الخطوات التالية لمراجعة محتوى الملف وتحديد كيفية التعامل مع الحقول المحسوبة."/>
+                        </dxlc:LayoutItem>
+
+                        <!-- ===== File selection ===== -->
+                        <dxlc:LayoutGroup Header="ملف التصميم"
+                                          View="GroupBox"
+                                          Orientation="Vertical"
+                                          ItemSpace="8">
+
+                            <dxlc:LayoutItem Label="مسار الملف">
+                                <dxe:BrowsePathEdit
+                                    HorizontalContentAlignment="Right"
+                                    IsReadOnly="True"
+                                    DialogType="FileOpen"
+                                    DialogFilter="Rich Report Template Files|*.rrt"
+                                    EditValue="{Binding FilePath, Mode=TwoWay, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}"/>
+                            </dxlc:LayoutItem>
+
+                        </dxlc:LayoutGroup>
+
+                        <dxlc:LayoutGroup Visibility="{Binding FilePath,Converter={dxmvvm:StringToVisibilityConverter HiddenInsteadOfCollapsed=True}}" Orientation="Vertical">
+
+                            <dxlc:LayoutGroup Name="templatePackageInfoGroup" 
+                                              Header="معلومات التصميم" 
+                                              Orientation="Horizontal"
+                                              ItemSpace="14" 
+                                              Visibility="{Binding PreviewInfo, Converter={dxd:NullableToVisibilityConverter}}">
+
+                                <!-- Thumbnail -->
+                                <dxlc:GroupBox 
+                                    TitleVisibility="Collapsed"
+                                    MinWidth="160" MaxWidth="160"
+                                    VerticalAlignment="Top">
+                                    <dxd:DXImage
+                                        Width="150" 
+                                        Height="150"
+                                        Stretch="UniformToFill"
+                                        Source="{Binding Path=PreviewInfo.TemplateThumbnail}"
+                                        UseLayoutRounding="True"
+                                        RenderOptions.EdgeMode="Aliased"
+                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                        SnapsToDevicePixels="True"/>
+                                </dxlc:GroupBox>
+
+                                <!-- Metadata -->
+                                <dxlc:LayoutGroup Orientation="Horizontal" ItemSpace="5">
+
+                                    <dxlc:LayoutGroup Orientation="Vertical" ItemSpace="6">
+
+                                        <dxlc:LayoutItem Label="إسم التصميم">
+                                            <dxe:TextEdit IsReadOnly="True"
+                                          FontWeight="SemiBold"
+                                          HorizontalContentAlignment="Left"
+                                          EditValue="{Binding PreviewInfo.TemplateName, Mode=OneWay}"/>
+                                        </dxlc:LayoutItem>
+
+                                        <dxlc:LayoutItem Label="إصدار التصميم">
+                                            <dxe:TextEdit IsReadOnly="True"
+                                          HorizontalContentAlignment="Left"
+                                          EditValue="{Binding PreviewInfo.TemplateVersion, Mode=OneWay}"/>
+                                        </dxlc:LayoutItem>
+
+                                        <dxlc:LayoutItem Label="تم التصدير بواسطة">
+                                            <dxe:TextEdit IsReadOnly="True"
+                                          HorizontalContentAlignment="Left"
+                                          EditValue="{Binding PreviewInfo.ExportedByApp, Mode=OneWay}"/>
+                                        </dxlc:LayoutItem>
+
+                                        <dxlc:LayoutItem Label="تاريخ التصدير (UTC)">
+                                            <dxe:TextEdit IsReadOnly="True"
+                                          HorizontalContentAlignment="Left"
+                                          EditValue="{Binding PreviewInfo.ExportedAtUtc, Mode=OneWay}"/>
+                                        </dxlc:LayoutItem>
+
+                                    </dxlc:LayoutGroup>
+
+                                    <dxlc:LayoutGroup Orientation="Vertical" ItemSpace="6" Width="200">
+                                        <dxlc:LayoutItem Label="إجمالي الحقول" Isoftui:ThemeAppearanceAssist.AppearanceType="Primary">
+                                            <dxe:TextEdit IsReadOnly="True"
+                                                          FontWeight="Bold"
+                                                          HorizontalContentAlignment="Center"
+                                                          EditValue="{Binding PreviewInfo.TotalFieldCount, Mode=OneWay}"/>
+                                        </dxlc:LayoutItem>
+
+                                        <dxlc:LayoutItem Label="حقول غير مدعومة" Isoftui:ThemeAppearanceAssist.AppearanceType="Danger">
+                                            <dxe:TextEdit 
+                                                          IsReadOnly="True"
+                                                          FontWeight="Bold"
+                                                          HorizontalContentAlignment="Center"
+                                                          EditValue="{Binding PreviewInfo.UnknownFieldCount, Mode=OneWay}"/>        
+                                        </dxlc:LayoutItem>
+
+                                        <dxlc:LayoutItem Label="حقول محسوبة" Isoftui:ThemeAppearanceAssist.AppearanceType="PrimaryDark">
+                                            <dxe:TextEdit 
+                                                          IsReadOnly="True"
+                                                          FontWeight="Bold"
+                                                          HorizontalContentAlignment="Center"
+                                                          EditValue="{Binding PreviewInfo.CalculatedFieldCount, Mode=OneWay}"/>     
+                                        </dxlc:LayoutItem>
+
+                                        <dxlc:LayoutItem Label="بحاجة الى ترقية" Isoftui:ThemeAppearanceAssist.AppearanceType="Alert">
+                                            <dxe:CheckEdit 
+                                                           IsReadOnly="True"
+                                                           FontWeight="Bold"
+                                                           HorizontalContentAlignment="Center"
+                                                           EditValue="{Binding PreviewInfo.UpgradeRequired, Mode=OneWay}"
+                                                           Style="{Isoftui:EditorsThemeResource ResourceId=CheckEditWithGlyphStyle}"/>    
+                                        </dxlc:LayoutItem>
+                                    </dxlc:LayoutGroup>
+                                    
+                                </dxlc:LayoutGroup>
+                                                               
+                            </dxlc:LayoutGroup>
+
+                            <dxlc:LayoutGroup
+                                                 Header="معلومة"
+                                                 Orientation="Horizontal"
+                                                 ItemSpace="8"
+                                                 VerticalAlignment="Bottom"
+                                                 Visibility="{Binding PreviewInfo.UpgradeRequired, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+
+                                <dxd:DXImage Width="22" Height="22" Stretch="Uniform" Source="{dxd:DXImage SvgImages/Status/Warning.svg}" VerticalAlignment="Center"/>
+
+                                <TextBlock  VerticalAlignment="Center"
+                                                TextWrapping="Wrap"
+                                                FontWeight="SemiBold"
+                                                Foreground="#E65100"
+                                                Text="هذا التصميم أُنشئ بإصدار أقدم من التطبيق. سيتم ترقيته تلقائياً أثناء الإستيراد — لن يستغرق الأمر سوى لحظات."/>
+                            </dxlc:LayoutGroup>
+
+                            <dxlc:LayoutGroup View="GroupBox"
+                                              Header="الأخطاء"
+                                              Orientation="Vertical"
+                                              Padding="0"
+                                              Visibility="{Binding HasTemplateValidationErrors, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+
+                                <dxe:ListBoxEdit ItemsSource="{Binding TemplateValidationErrors}"
+                                                 BorderThickness="0"
+                                                 ShowBorder="False"
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <dxe:ListBoxEdit.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="0,3">
+                                                <dxd:DXImage Width="20" Height="20" Margin="2,0" Stretch="Uniform" Source="{dxd:DXImage SvgImages/Icon Builder/Security_WarningCircled1.svg}"/>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" TextTrimming="None" FontWeight="SemiBold" Foreground="Red"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </dxe:ListBoxEdit.ItemTemplate>
+                                </dxe:ListBoxEdit>
+
+                            </dxlc:LayoutGroup>
+                            
+                        </dxlc:LayoutGroup>
+
+                        <dxlc:GroupBox  Header="نمط إستيراد الحقول المحسوبة" VerticalAlignment="Bottom">
+                            <dxe:ListBoxEdit EditValue="{Binding ImportMode,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" 
+                                             StyleSettings="{Isoftui:EnumRadioListBoxEditStyleSettings EnumType={x:Type val:RichReportCalculatedFieldImportMode},ItemTemplateType=ListItemTemplate,AllowImages=False}"/>
+                        </dxlc:GroupBox>
+                        
+                    </dxlc:LayoutGroup>
+
+                </dxlc:LayoutControl>
+
+            </Isoftui:WizardPageContentControl>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:RichReportTemplateImportCalculatedFieldsOptionsPage}">
+            <Isoftui:WizardPageContentControl Header="معالجة الحقول المحسوبة">
+
+                <Grid>
+
+                    <Grid Visibility="{Binding HasAnyFields, Converter={dxd:BooleanToVisibilityConverter Invert=True}}">
+                        <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            MaxWidth="420">
+                            <TextBlock 
+                               Text="✔"
+                               FontSize="42"
+                               Foreground="{Isoftui:ThemeColorResource ResourceId=SuccessBrush}"
+                               HorizontalAlignment="Center"/>
+                            <TextBlock Text="لا توجد أي تعارضات في الحقول المحسوبة."
+                               FontWeight="SemiBold"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               Margin="0,10,0,4"/>
+                            <TextBlock 
+                               Text="جميع الحقول المحسوبة في الحزمة جديدة أو مطابقة — لا حاجة لاتخاذ قرار."
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Visibility="{Binding HasAnyFields, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+                        <dxlc:LayoutControl>
+
+                            <dxlc:LayoutGroup Orientation="Vertical" ItemSpace="10">
+
+                                <dxlc:LayoutItem>
+                                    <TextBlock 
+                                        TextWrapping="Wrap"
+                                        Text="الحقول التالية موجودة أيضاً في التقرير الحالي. اختر لكل حقل العملية المناسبة: الإبقاء على الحقل الحالي، إستبداله بتعريف الحزمة، أو إستيراده بإسم جديد."/>
+                                </dxlc:LayoutItem>
+
+                                <dxg:GridControl ItemsSource="{Binding Fields}"
+                                                 Style="{Isoftui:GridControlThemeResource ResourceId=CommonGridControlStyle}">
+
+                                    <!-- Read-only display columns -->
+                                    <dxg:GridColumn FieldName="ReportDisplayName"
+                                             Header="حقل التقرير"
+                                             Width="1.2*"
+                                             ReadOnly="True"/>
+                                    <dxg:GridColumn FieldName="FieldDisplayName"
+                                             Header="حقل التصميم"
+                                             Width="1.2*"
+                                             ReadOnly="True"/>      
+                                    <dxg:GridColumn FieldName="DifferenceSummary"
+                                            Header="الوصف"
+                                            Width="2*"
+                                            ReadOnly="True"/>
+                                    <!-- Editable columns -->
+                                    <dxg:GridColumn FieldName="Action"
+                                            Header="العملية"
+                                            Width="1*" 
+                                            IsReadOnlyBinding="{Binding RowData.Row.IsActionReadOnly}">
+                                        <dxg:GridColumn.EditSettings>
+                                            <dxe:ComboBoxEditSettings ItemsSource="{Binding Source={dxe:EnumItemsSource EnumType={x:Type val:RichReportCalculatedFieldImportAction}}}"/>
+                                        </dxg:GridColumn.EditSettings>
+                                    </dxg:GridColumn>
+
+                                    <dxg:GridColumn FieldName="RenamedTo"
+                                            Header="الإسم الجديد"
+                                            Width="1*"
+                                            IsReadOnlyBinding="{Binding RowData.Row.IsRenameNotSelected}"/>
+
+                                    <dxg:GridColumn FieldName="IsDifferent" Visible="False"/>
+                                    <dxg:GridColumn FieldName="IsNew" Visible="False"/>
+
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView
+                                            AutoWidth="False"
+                                            NewItemRowPosition="None"
+                                            AllowFilterEditor="False"
+                                            AllowMoveColumnToDropArea="False"
+                                            AllowScrollToFocusedRow="True"
+                                            ShowSearchPanelMode="Never"
+                                            AllowEditing="True"
+                                            ColumnFilterPopupMode="Disabled"
+                                            AllowColumnFiltering="False"
+                                            FontWeight="SemiBold"
+                                            EnableSelectedRowAppearance="False"
+                                            Style="{Isoftui:GridControlThemeResource ResourceId=CommonTableViewStyle}">
+
+                                            <dxg:TableView.FormatConditions>
+                                                <dxg:FormatCondition FieldName="IsDifferent" ValueRule="Equal" Value1="True" ApplyToRow="True">
+                                                    <dxg:FormatCondition.Format>
+                                                        <dxd:Format Background="Red"  Foreground="White" />
+                                                    </dxg:FormatCondition.Format>
+                                                </dxg:FormatCondition>
+                                                <dxg:FormatCondition FieldName="IsNew" ValueRule="Equal" Value1="True" ApplyToRow="True">
+                                                    <dxg:FormatCondition.Format>
+                                                        <dxd:Format Background="#FF2EB072"  Foreground="Black" />
+                                                    </dxg:FormatCondition.Format>
+                                                </dxg:FormatCondition>
+                                            </dxg:TableView.FormatConditions>
+                                        </dxg:TableView>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+
+                                <!-- Legend -->
+                                <dxlc:LayoutItem>
+                                    <TextBlock>
+                                        <Run Text="خلفية حمراء: " FontWeight="Bold" Foreground="{Isoftui:ThemeColorResource ResourceId=DangerBrush}"/>
+                                        <Run Text="تعارض يتطلب قراراً.  " />
+                                        <Run Text="خلفية خضراء: " FontWeight="Bold" Foreground="{Isoftui:ThemeColorResource ResourceId=SuccessBrush}"/>
+                                        <Run Text="حقل جديد سيُضاف تلقائياً." />
+                                    </TextBlock>
+                                </dxlc:LayoutItem>
+
+                            </dxlc:LayoutGroup>
+
+                        </dxlc:LayoutControl>
+                    </Grid>
+                    
+                </Grid>
+
+            </Isoftui:WizardPageContentControl>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:RichReportTemplateImportProcessPage}">
+            <Isoftui:WizardPageContentControl Header="معالجة إستيراد التصميم">
+
+                <dxlc:LayoutControl>
+
+                    <dxlc:LayoutGroup ItemSpace="12" Orientation="Vertical">
+                        
+                        <dxlc:LayoutGroup VerticalAlignment="Top"
+                                          Orientation="Vertical"
+                                          ItemSpace="10"
+                                          Visibility="{DXBinding '!ShowProgress', Converter={dxmvvm:BooleanToVisibilityConverter HiddenInsteadOfCollapsed=False}}">
+
+                            <dxlc:LayoutGroup Orientation="Horizontal" ItemSpace="10">
+                                <dxd:DXImage Width="26" Height="26" Stretch="Uniform"
+                                     Source="{dxd:DXImage SvgImages/Content/CheckBox.svg}"
+                                     VerticalAlignment="Center"/>
+                                <TextBlock VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   FontSize="13"
+                                   Text="البرنامج جاهز لبدء عملية الإستيراد"/>
+                            </dxlc:LayoutGroup>
+
+                            <TextBlock TextWrapping="Wrap"
+                               TextBlock.LineHeight="20"
+                               Foreground="#424242"
+                               Text="سيتم الآن إنشاء التصميم من الحزمة بناءً على الخيارات التي اخترتها في الخطوات السابقة. للبدء اضغط على زر البدء، وللإلغاء اضغط على إلغاء الأمر."/>
+
+                            <dxlc:LayoutGroup View="GroupBox"
+                                      Header="ملخص الخيارات"
+                                      Orientation="Vertical"
+                                      ItemSpace="6"
+                                      Margin="0,6,0,0">
+
+                                <TextBlock TextWrapping="Wrap" TextBlock.LineHeight="20">
+                                    <Run Text="• الحقول المحسوبة: " FontWeight="SemiBold"/>
+                                    <Run Text="{Binding ParentViewModel.CalculatedFieldsPage.Fields.Count, Mode=OneWay}"/>
+                                    <Run Text=" حقل بانتظار القرار."/>
+                                </TextBlock>
+
+                                <TextBlock TextWrapping="Wrap" TextBlock.LineHeight="20">
+                                    <Run Text="• إصدار التصميم: " FontWeight="SemiBold"/>
+                                    <Run Text="{Binding ParentViewModel.PreviewPage.TemplateVersion, Mode=OneWay}"/>
+                                    <Run Text=" (ترقية تلقائية إن لزم الأمر)."/>
+                                </TextBlock>
+
+                            </dxlc:LayoutGroup>
+
+                        </dxlc:LayoutGroup>
+
+                        <dxlc:LayoutGroup
+                                  Margin="10"
+                                  VerticalAlignment="Top"
+                                  ItemSpace="10"
+                                  Orientation="Vertical"
+                                  Visibility="{Binding ShowProgress, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+
+                            <dxlc:LayoutGroup Orientation="Vertical">
+                                <dxlc:LayoutItem>
+                                    <Isoftui:CircularProgressControl VerticalAlignment="Center"
+                                                                     HorizontalAlignment="Center" 
+                                                                     MinValue="0"
+                                                                     Value="{Binding PrimaryProgress.ProgressValue}" 
+                                                                     MaxValue="{Binding PrimaryProgress.ProgressMaximumValue}" 
+                                                                     ProgressText="{Binding PrimaryProgress.ProgressInfo}"/>
+                                </dxlc:LayoutItem>
+                            </dxlc:LayoutGroup>
+
+                        </dxlc:LayoutGroup>
+
+                    </dxlc:LayoutGroup>
+
+                </dxlc:LayoutControl>
+
+            </Isoftui:WizardPageContentControl>
+        </DataTemplate>
+        
+    </Isoftui:WizardControlView.Resources>
+</Isoftui:WizardControlView>
+
+<!--<DataTemplate DataType="{x:Type vm:RichReportTemplateImportPreviewPage}">
+      <Isoftui:WizardPageContentControl Header="معاينة محتوى الحزمة">
+
+          <dxlc:LayoutControl>
+
+              <dxlc:LayoutGroup Orientation="Vertical" ItemSpace="12">
+
+                  <dxlc:LayoutGroup Orientation="Horizontal" ItemSpace="14">
+
+                      -->
+<!-- Thumbnail -->
+<!--
+                      <dxlc:GroupBox TitleVisibility="Collapsed"
+                             MinWidth="160" MaxWidth="160"
+                             VerticalAlignment="Top">
+                          <dxd:DXImage
+                          Width="140" Height="140"
+                          Stretch="Uniform"
+                          Source="{Binding Path=TemplateThumbnail2}"
+                          UseLayoutRounding="True"
+                          RenderOptions.EdgeMode="Aliased"
+                          RenderOptions.BitmapScalingMode="HighQuality"
+                          SnapsToDevicePixels="True"/>
+                      </dxlc:GroupBox>
+
+                      -->
+<!-- Metadata -->
+<!--
+                      <dxlc:LayoutGroup Orientation="Vertical" ItemSpace="6" VerticalAlignment="Top" Width="380">
+
+                          <dxlc:LayoutItem Label="إسم التصميم">
+                              <dxe:TextEdit IsReadOnly="True"
+                                    FontWeight="SemiBold"
+                                    HorizontalContentAlignment="Left"
+                                    EditValue="{Binding TemplateName, Mode=OneWay}"/>
+                          </dxlc:LayoutItem>
+
+                          <dxlc:LayoutItem Label="إصدار التصميم">
+                              <dxe:TextEdit IsReadOnly="True"
+                                    HorizontalContentAlignment="Left"
+                                    EditValue="{Binding TemplateVersion, Mode=OneWay}"/>
+                          </dxlc:LayoutItem>
+
+                          <dxlc:LayoutItem Label="تم التصدير بواسطة">
+                              <dxe:TextEdit IsReadOnly="True"
+                                    HorizontalContentAlignment="Left"
+                                    EditValue="{Binding ExportedByApp, Mode=OneWay}"/>
+                          </dxlc:LayoutItem>
+
+                          <dxlc:LayoutItem Label="تاريخ التصدير (UTC)">
+                              <dxe:TextEdit IsReadOnly="True"
+                                    HorizontalContentAlignment="Left"
+                                    EditValue="{Binding ExportedAtUtc, Mode=OneWay}"/>
+                          </dxlc:LayoutItem>
+
+                      </dxlc:LayoutGroup>
+                      
+                  </dxlc:LayoutGroup>
+
+                  -->
+<!-- ============================================================ -->
+<!--  STATS : field counts                                       -->
+<!-- ============================================================ -->
+<!--
+                  <dxlc:LayoutGroup Orientation="Horizontal" ItemSpace="20">
+
+                      <dxlc:LayoutItem Label="إجمالي الحقول" Isoftui:ThemeAppearanceAssist.AppearanceType="Primary">
+                          <dxe:TextEdit IsReadOnly="True"
+                                FontWeight="Bold"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding TotalFieldCount, Mode=OneWay}"/>
+                      </dxlc:LayoutItem>
+
+                      <dxlc:LayoutItem Label="حقول غير مدعومة" Isoftui:ThemeAppearanceAssist.AppearanceType="Danger">
+                          <dxe:TextEdit 
+                                IsReadOnly="True"
+                                FontWeight="Bold"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding UnknownFieldCount, Mode=OneWay}"/>
+                      </dxlc:LayoutItem>
+
+                      <dxlc:LayoutItem Label="حقول محسوبة" Isoftui:ThemeAppearanceAssist.AppearanceType="Alert">
+                          <dxe:TextEdit 
+                                    IsReadOnly="True"
+                                    FontWeight="Bold"
+                                    HorizontalContentAlignment="Center"
+                                    EditValue="{Binding CalculatedFieldCount, Mode=OneWay}"/>        
+                      </dxlc:LayoutItem>
+
+                  </dxlc:LayoutGroup>
+
+                  <dxlc:LayoutGroup Orientation="Horizontal" ItemSpace="5">
+
+                      -->
+<!-- ============================================================ -->
+<!--  WARNINGS LIST                                               -->
+<!-- ============================================================ -->
+<!--
+                      <dxlc:LayoutGroup View="GroupBox"
+                                    Header="التحذيرات"
+                                    Orientation="Vertical"
+                                    Height="140"
+                                    Visibility="{Binding HasWarnings, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+
+                          <ListBox ItemsSource="{Binding Warnings}"
+                               BorderThickness="0"
+                               Background="Transparent"
+                               ScrollViewer.VerticalScrollBarVisibility="Auto">
+                              <ListBox.ItemTemplate>
+                                  <DataTemplate>
+                                      <StackPanel Orientation="Horizontal" Margin="0,3">
+                                          <TextBlock Text="•  " Foreground="#E65100" FontWeight="Bold"/>
+                                          <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="#5D4037"/>
+                                      </StackPanel>
+                                  </DataTemplate>
+                              </ListBox.ItemTemplate>
+                          </ListBox>
+
+                      </dxlc:LayoutGroup>
+
+                      -->
+<!-- ============================================================ -->
+<!--  UNKNOWN FIELDS LIST                                         -->
+<!-- ============================================================ -->
+<!--
+                      <dxlc:LayoutGroup View="GroupBox"
+                            Header="حقول غير مدعومة"
+                            Orientation="Vertical"
+                            Height="140"
+                            Visibility="{Binding HasUnknownFields, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+
+                          <ListBox ItemsSource="{Binding UnknownFields}"
+                                   BorderThickness="0"
+                                   Background="Transparent"
+                                   ScrollViewer.VerticalScrollBarVisibility="Auto">
+                              <ListBox.ItemTemplate>
+                                  <DataTemplate>
+                                      <StackPanel Orientation="Horizontal" Margin="0,3">
+                                          <TextBlock Text="•  " Foreground="#C62828" FontWeight="Bold"/>
+                                          <TextBlock Text="{Binding}"
+                                         TextWrapping="Wrap"
+                                         Foreground="#C62828"
+                                         FontFamily="Consolas"/>
+                                      </StackPanel>
+                                  </DataTemplate>
+                              </ListBox.ItemTemplate>
+                          </ListBox>
+
+                      </dxlc:LayoutGroup>
+                      
+                  </dxlc:LayoutGroup>
+
+                  -->
+<!-- ============================================================ -->
+<!--  UPGRADE-REQUIRED BANNER                                     -->
+<!-- ============================================================ -->
+<!--
+                  <dxlc:LayoutGroup  View="GroupBox"
+                                     Header="معلومة"
+                                     Orientation="Horizontal"
+                                     ItemSpace="8"
+                                     VerticalAlignment="Bottom"
+                                     Visibility="{Binding UpgradeRequired, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+
+                      <dxd:DXImage Width="22" Height="22" Stretch="Uniform"
+                                Source="{dxd:DXImage SvgImages/Status/Warning.svg}"
+                                VerticalAlignment="Center"/>
+
+                      <TextBlock  VerticalAlignment="Center"
+                                  TextWrapping="Wrap"
+                                  FontWeight="SemiBold"
+                                  Foreground="#E65100"
+                                  Text="هذا التصميم أُنشئ بإصدار أقدم من التطبيق. سيتم ترقيته تلقائياً أثناء الإستيراد — لن يستغرق الأمر سوى لحظات."/>      
+                  </dxlc:LayoutGroup>
+
+              </dxlc:LayoutGroup>
+
+          </dxlc:LayoutControl>
+
+      </Isoftui:WizardPageContentControl>
+  </DataTemplate>-->
+

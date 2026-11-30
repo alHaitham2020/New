@@ -1,4 +1,4 @@
-﻿namespace ISoft_RichReports.Models.Reports
+﻿namespace ISoft.RichReports.Models.Reports
 {
     public interface IRichReportProperties
     {
@@ -10,6 +10,6 @@
 
         string UserName { get; }
 
-        string AppVersion {  get; }
+        IRichReportAppInfo AppInfo { get; }
     }
 }

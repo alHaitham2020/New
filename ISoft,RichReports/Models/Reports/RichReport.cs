@@ -5,31 +5,23 @@ namespace ISoft.RichReports.Models.Reports
     /// <summary>
     /// a rich report for all platform
     /// </summary>
-    public class RichReport : RichReportBase
+    public class RichReport : RichReportBase<IRichReportContext>
     {
         #region Constructors
-        public RichReport(IRichReportContext context) : base(context)
+        internal RichReport(IRichReportContext context) : base(context)
         {
+
         }
         #endregion
 
         #region Proprties
         #endregion
 
-        #region Actions
-
-        protected override void RegisterServices()
+        #region Ovverides
+        protected internal override RichReportManagerBase CreateReportManager()
         {
-            base.RegisterServices();
-            AddService(typeof(IRichWaitIndicationService), new RichDefaultWaitIndicationService());
-            AddService(typeof(IRichEditDocumentPrintingService), new RichDefaultEditDocumentPrintingService());
+            return new RichReportManager(this);
         }
-
-        protected override bool HandelResult(DataValidationResult validationResult)
-        {
-            return validationResult.IsValid;
-        }
-
         #endregion
     }
 }

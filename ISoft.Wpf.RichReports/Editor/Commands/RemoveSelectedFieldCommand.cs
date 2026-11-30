@@ -1,4 +1,8 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class RemoveSelectedFieldCommand : FieldBasedCommand
     {

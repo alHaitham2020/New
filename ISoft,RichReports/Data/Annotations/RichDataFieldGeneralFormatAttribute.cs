@@ -1,4 +1,6 @@
-﻿namespace ISoft.RichReports.Data.Annotations
+﻿using ISoft.RichEdit.Fields.Formatting;
+
+namespace ISoft.RichReports.Data.Annotations
 {
     public class RichDataFieldGeneralFormatAttribute : RichDataFieldFormatAttributeBase
     {
@@ -9,7 +11,7 @@
             _formatType = formatType;
         }
 
-        public override RichFieldFormat? GetFormat()
+        public override RichEditFieldFormat? GetFormat()
         {
             return RichFieldFormatHelper.GetGeneralFormat(_formatType);
         }

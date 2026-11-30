@@ -1,4 +1,5 @@
-﻿using ISoft.RichReports.Fields;
+﻿using ISoft.RichEdit.Fields.Codes;
+using ISoft.RichReports.Fields;
 using System.Collections.Generic;
 
 namespace ISoft.RichReports.Designer.Fields
@@ -13,17 +14,15 @@ namespace ISoft.RichReports.Designer.Fields
 
         IRichDisplayField FindFieldByPath(string path);
 
-        IRichDisplayField FindFieldByKey(RichEditFieldKey fieldKey);
-
-        IRichDisplayField FindNoneDataFieldByKey(RichEditFieldKey fieldKey);
+        IRichDisplayField FindNoneDataFieldByKey(string fieldKey);
 
         IRichDisplayFieldGroup FindGroup(string path);
 
         IRichDisplayField FindDataFieldByPath(string fieldPath);
 
-        IRichDisplayFieldGroup FindGroupContainingField(RichEditFieldKey fieldKey);
+        IRichDisplayField FindField(IRichFieldCode code);
 
-        IRichDisplayField FindDataFieldByKey(RichEditFieldKey fieldKey);
+        IRichDisplayFieldGroup FindGroupContainingField(string fieldKey);
 
         IRichDisplayFieldGroup FindGroupByCategory(RichFieldGroupCategory category);
 
@@ -33,11 +32,14 @@ namespace ISoft.RichReports.Designer.Fields
 
         IReadOnlyCollection<IRichDisplayField> GetAllFields();
 
+        IEnumerable<IRichDisplayField> GetAllDataFields();
+
         IRichDisplayFieldGroupReadOnlyCollection GetNoneDataFieldGroups();
 
         IRichDisplayFieldGroupReadOnlyCollection GetDataFieldGroups();
 
         IReadOnlyCollection<IRichDisplayField> GetNoneDataFields();
 
+        IEnumerable<IRichDisplayField> GetAllCalculatedFields();
     }
 }

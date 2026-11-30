@@ -1,28 +1,61 @@
-﻿using ISoft.Wpf.RichReports.Services;
+﻿using DevExpress.Mvvm.POCO;
+using ISoft.RichReports.Context;
+using ISoft.RichReports.Core.Enums;
+using ISoft.RichReports.Core.Templates.Models;
 
 namespace ISoft.Wpf.RichReports.Models
 {
     /// <summary>
-    /// a rich report for desktop wpf platform
+    /// A rich report implementation for the desktop WPF platform.
     /// </summary>
-    public class XpfRichReport : RichReportBase, IXpfRichReport
+    /// <remarks>
+    /// This class extends <see cref="RichReportBase"/> with WPF-specific behavior:
+    /// it manages a designer template, exposes default and stored template sources used by
+    /// the WPF template editor, and registers WPF-only services such as wait indication
+    /// and document printing.
+    /// </remarks>
+    public class XpfRichReport : XpfRichReportBase<IRichReportContext>, IXpfRichReport
     {
         #region Constructors
-        public XpfRichReport(IRichReportContext context) : base(context)
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="XpfRichReport"/> class.
+        /// </summary>
+        /// <param name="context">The report context supplying platform-specific data and services.</param>
+        internal XpfRichReport(IRichReportContext context) : base(context)
         {
 
         }
+
         #endregion
 
         #region Fields
+
+        /// <summary>
+        /// The template currently loaded into the report designer. Set by <see cref="ShowDesignerCore"/>
+        /// before the designer is opened.
+        /// </summary>
         private IRichReportTemplate _designerTemplate;
+
         #endregion
 
-        #region Proprties
+        #region Properties
+
+        /// <summary>
+        /// Gets the source of default (built-in) report templates available to the WPF UI.
+        /// Created during runtime initialization when a default template info provider exists.
+        /// </summary>
         public IXpfRichReportTemplateItemsSource DefaultTemplatesSource { get; private set; }
 
+        /// <summary>
+        /// Gets the source of user-stored (print) report templates available to the WPF UI.
+        /// Created during runtime initialization when a template info provider service exists.
+        /// </summary>
         public IXpfRichReportTemplateItemsSource StoreTemplatesSource { get; private set; }
 
+        /// <summary>
+        /// Gets the template that is currently being edited in the report designer.
+        /// </summary>
         public IRichReportTemplate DesignerTemplate
         {
             get
@@ -38,62 +71,12 @@ namespace ISoft.Wpf.RichReports.Models
         #endregion
 
         #region Actions
-        public async Task NewTemplateAsync() =>
-            await ExecuteTemplateOperationAsync(
-                () => ReportContext.TemplateStorage.CreateNewAsync(),
-                "Failed to create a new template");
-
-        public async Task CloneAsync(Guid? templateKey) =>
-            await ExecuteTemplateOperationAsync(
-                () => ReportContext.TemplateStorage.CreateFromAsync(templateKey),
-                "Failed to clone template");
-
-        public async Task EditTemplateAsync(Guid? templateKey)
-        {
-            var result = await LoadTemplateAsync(templateKey);
-            if (!HandelResult(result)) return;
-
-            ShowDesignerCore(result.Value);
-        }
-
-        public void EditTemplate(IRichReportTemplate template)
-        {
-            ArgumentGuardHelper.ArgumentNotNull(template, nameof(template));
-            ShowDesignerCore(template);
-        }
-
-        public void ShowTemplatesEditorDialog(string title = null)
-        {
-            XpfRichReportHelper.ShowTemplatesEditorDialog(this, title ?? ReportContext.ReportInfo.Title);
-        }
-
-        private async Task ExecuteTemplateOperationAsync(Func<Task<IRichReportTemplate>> operation, string errorMessage)
-        {
-            try
-            {
-                var template = await operation();
-                if (template == null)
-                {
-                    NotificationManagerHelper.ShowError("النمط لا يمكن أن يكون فارغاً");
-                    return;
-                }
-
-                ShowDesignerCore(template);
-            }
-            catch (Exception ex)
-            {
-                throw new RichOperationException(errorMessage, ex);
-            }
-        }
-
-        private void ShowDesignerCore(IRichReportTemplate template)
-        {
-            ArgumentGuardHelper.ArgumentNotNull(template, nameof(template));
-
-            DesignerTemplate = template;
-            XpfRichReportHelper.ShowReportDesignerDocument(this);
-        }
-
+        /// <summary>
+        /// Creates the template item sources used by the WPF template UI. The default source is
+        /// built from the report context's default template info provider (if present); the store
+        /// source is built from the template info provider service (if present) using the
+        /// "print templates" source type.
+        /// </summary>
         private void CreateTemplateSources()
         {
             var defaultTemplateInfoProvider = ReportContext.DefaultTemplateInfoProvider;
@@ -117,27 +100,27 @@ namespace ISoft.Wpf.RichReports.Models
 
         #endregion
 
-        #region Ovverieds
+        #region Overrides
 
-        protected override void OnInitializeInRuntime()
+        /// <summary>
+        /// Initializes runtime behavior for the WPF platform. In addition to the base service
+        /// registration, this creates the default and stored template sources when the component
+        /// is not running inside a designer.
+        /// </summary>
+        protected override void OnInitialized()
         {
-            base.OnInitializeInRuntime();
+            base.OnInitialized();
 
+            // Template sources are only meaningful at runtime, not inside the IDE designer.
             if (!this.IsInDesignMode())
             {
                 CreateTemplateSources();
             }
         }
 
-        protected override void RegisterServices()
+        void IXpfRichReport.SetDesignerTemplate(IRichReportTemplate template)
         {
-            base.RegisterServices();
-            AddService(typeof(IRichWaitIndicationService), new RichWaitIndicationService());
-        }
-
-        protected override bool HandelResult(DataValidationResult validationResult)
-        {
-            return validationResult.TryValidateResult();
+            DesignerTemplate = template;
         }
 
         #endregion

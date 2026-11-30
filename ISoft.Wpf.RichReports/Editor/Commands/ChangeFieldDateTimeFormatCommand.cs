@@ -1,4 +1,10 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.RichEdit.Fields.Switches;
+using ISoft.RichReports.Data.Fields;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class ChangeFieldDateTimeFormatCommand : ChangeFieldFormatCommandBase
     {

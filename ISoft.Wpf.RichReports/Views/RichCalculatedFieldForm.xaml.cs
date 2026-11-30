@@ -1,4 +1,16 @@
-﻿using System.ComponentModel;
+﻿using DevExpress.Data.Controls.ExpressionEditor;
+using DevExpress.Mvvm;
+using DevExpress.Xpf.Core.Native;
+using ISoft.Core.UI.Controls;
+using ISoft.Core.UI.Helpers;
+using ISoft.Mvvm.Helpers;
+using ISoft.RichReports.Constants;
+using ISoft.RichReports.Core.Enums;
+using ISoft.RichReports.Models;
+using ISoft.Utils.Helpers;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
 
 namespace ISoft.Wpf.RichReports.Views
 {
@@ -39,7 +51,6 @@ namespace ISoft.Wpf.RichReports.Views
             if (_model == null)
                 return;
 
-            txtFieldName.Text = _model.FieldName;
             txtFieldDisplayName.Text = _model.DisplayName;
             combFieldType.EditValue = _model.FieldType;
             expressionEditor.SetCurrentExpressionString(_model.Expression);
@@ -55,9 +66,8 @@ namespace ISoft.Wpf.RichReports.Views
             if (_model == null)
                 return;
 
-            _model.FieldName = txtFieldName.Text.Trim();
             _model.DisplayName = txtFieldDisplayName.Text.Trim();
-            _model.FieldType = combFieldType.EditValue.TryConvert(Core.Fields.Core.RichCalculatedFieldType.None);
+            _model.FieldType = combFieldType.EditValue.TryConvert(RichCalculatedFieldType.None);
             _model.Expression = expressionEditor.GetCurrentExpressionString();
             _model.DataMember = expressionEditor.GetExpressionDataMember();
         }
@@ -70,16 +80,13 @@ namespace ISoft.Wpf.RichReports.Views
         private bool Validate()
         {
             // --- Required fields ---
-            if (string.IsNullOrWhiteSpace(txtFieldName.Text))
+            if (_model.Id.IsNullOrEmpty())
                 return Fail(RichFieldDisplayErrors.FieldNameRequired);
 
             if (string.IsNullOrWhiteSpace(txtFieldDisplayName.Text))
                 return Fail(RichFieldDisplayErrors.FieldDisplayNameRequired);
 
             // --- Uniqueness ---
-            if (_owner.IsDuplicateFieldName(_model.Id, txtFieldName.Text))
-                return Fail(RichFieldDisplayErrors.FieldNameDuplicate);
-
             if (_owner.IsDuplicateFieldDisplayName(_model.Id, txtFieldDisplayName.Text))
                 return Fail(RichFieldDisplayErrors.FieldDisplayNameDuplicate);
 

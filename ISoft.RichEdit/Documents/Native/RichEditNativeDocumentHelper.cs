@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using ISoft.RichEdit.Documents.Native;
+using DevExpress.XtraRichEdit.API.Layout;
+using DevExpress.XtraRichEdit.API.Native;
+using DevExpress.XtraRichEdit.API.Native.Implementation;
+using ISoft.Utils.Helpers;
 
 namespace ISoft.RichEdit.Documents.Native
 {
@@ -256,7 +259,7 @@ namespace ISoft.RichEdit.Documents.Native
         /// <summary>
         /// Replaces the code of the field containing the given range's start.
         /// </summary>
-        public static void ReplaceFieldCode(this Document document, DocumentRange range, string newCode)
+        public static void ReplaceFieldCode(this SubDocument document, DocumentRange range, string newCode)
         {
             ArgumentGuardHelper.ArgumentNotNull(document, nameof(document));
             ArgumentGuardHelper.ArgumentNotNull(range, nameof(range));
@@ -269,36 +272,31 @@ namespace ISoft.RichEdit.Documents.Native
         /// <summary>
         /// Replaces a field's code, toggling code view as needed.
         /// </summary>
-        public static void ReplaceFieldCode(this Document document, Field field, string newCode)
+        public static void ReplaceFieldCode(this SubDocument document, Field field, string newCode)
         {
             if (field == null) return;
 
-            document.ExecuteOperation(_ =>
-                field.ToggleCodeView(true, () =>
-                    field.WithCodeSubDocument(subDoc =>
-                    {
-                        subDoc.Replace(field.CodeRange, newCode);
-                        return true;
-                    })));
+            field.ToggleCodeView(true, () =>
+            {
+                document.Replace(field.CodeRange, newCode);
+            });
+
         }
 
-        public static void InsertTextInFieldCode(this Document document, Field field, string text)
+        public static void InsertTextInFieldCode(this SubDocument document, Field field, string text)
         {
             if (field == null) return;
             document.InsertTextInFieldCode(field, field.CodeRange.End, text);
         }
 
-        public static void InsertTextInFieldCode(this Document document, Field field, DocumentPosition position, string text)
+        public static void InsertTextInFieldCode(this SubDocument document, Field field, DocumentPosition position, string text)
         {
             if (field == null || position == null) return;
 
-            document.ExecuteOperation(_ =>
-                field.ToggleCodeView(true, () =>
-                    position.WithSubDocument(subDoc =>
-                    {
-                        subDoc.InsertText(position, text);
-                        return true;
-                    })));
+            field.ToggleCodeView(true, () =>
+            {
+                document.InsertText(position, text);
+            });
         }
 
         /// <summary>
@@ -403,19 +401,14 @@ namespace ISoft.RichEdit.Documents.Native
 
         #region Field deletion
 
-        public static void DeleteField(this Document document, Field field)
+        public static void DeleteField(this SubDocument document, Field field)
         {
             if (document == null || field == null) return;
 
-            document.ExecuteOperationWithResult(_ =>
-                field.WithFieldSubDocument(subDoc =>
-                {
-                    subDoc.Delete(field.Range);
-                    return true;
-                }));
+            document.Delete(field.Range);
         }
 
-        public static void DeleteFields(this Document document, Field[] fields)
+        public static void DeleteFields(this SubDocument document, Field[] fields)
         {
             if (document == null || fields == null || fields.Length == 0) return;
 
@@ -495,27 +488,6 @@ namespace ISoft.RichEdit.Documents.Native
         /// <summary>Half-open interval check: <c>Start &lt;= index &lt; End</c>.</summary>
         public static bool IsInRange(this DocumentRange range, int index)
             => range != null && index >= range.Start.ToInt() && index < range.End.ToInt();
-
-        #endregion
-
-        #region discovery
-
-        public static void ProcessSubDocuments(this Document document, Action<SubDocument> action, RichDocumentSearchScope scope) 
-            => RichDocumentDiscovery.ProcessSubDocuments(document, action, scope);
-
-        public static void ProcessAllSubDocuments(this Document document, Action<SubDocument> action)
-           => document.ProcessSubDocuments(action, RichDocumentSearchScope.All);
-
-        public static IRichFieldCollection GetFields(this Document document, RichDocumentSearchScope scope)
-            => RichDocumentDiscovery.GetFields(document, scope);
-
-        /// <summary>
-        /// Get all fields in all document sections
-        /// </summary>
-        /// <param name="document"></param>
-        /// <returns></returns>
-        public static IRichFieldCollection GetAllFields(this Document document)
-            => document.GetFields(RichDocumentSearchScope.All);
 
         #endregion
     }

@@ -1,12 +1,13 @@
-﻿namespace ISoft.Wpf.RichReports.Controllers
+﻿using ISoft.Utils.Helpers;
+using ISoft.Wpf.RichReports.Controls;
+
+namespace ISoft.Wpf.RichReports.Controllers
 {
     internal sealed class RichDesignerController
     {
         public RichDesignerFieldController Fields { get; }
 
-        public RichDesignerTemplateController Template { get; }
-
-        public RichDesignerCommandsHandler CommandsHandler { get; }
+        public RichDesignerTemplatesController TemplateController { get; }
 
         public RichDesignerEditorController Editor { get; }
 
@@ -15,8 +16,7 @@
             ArgumentGuardHelper.ArgumentNotNull(control,nameof(control));
 
             Fields = new RichDesignerFieldController(control);
-            Template = new RichDesignerTemplateController(control);
-            CommandsHandler = new RichDesignerCommandsHandler(control, Template);
+            TemplateController = new RichDesignerTemplatesController(control);
             Editor = new RichDesignerEditorController(control);
         }
     }

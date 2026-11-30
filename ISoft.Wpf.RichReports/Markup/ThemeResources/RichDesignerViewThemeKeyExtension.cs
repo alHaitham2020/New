@@ -1,4 +1,6 @@
-﻿namespace ISoft.Wpf.RichReports.Markup.ThemeResources
+﻿using ISoft.Core.UI.ThemeResources;
+
+namespace ISoft.Wpf.RichReports.Markup.ThemeResources
 {
     public class RichDesignerViewThemeKeyExtension : ThemeResourceKeyExtensionBase<RichDesignerViewThemeKeys>
     {

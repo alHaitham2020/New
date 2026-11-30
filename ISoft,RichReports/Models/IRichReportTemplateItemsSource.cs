@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ISoft.Utils.Mvvm;
+using System;
 using System.Threading.Tasks;
 
 namespace ISoft.RichReports.Models

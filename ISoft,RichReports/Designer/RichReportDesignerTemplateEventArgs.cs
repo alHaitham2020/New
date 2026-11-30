@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ISoft.RichReports.Core.Templates.Models;
+using System;
 
 namespace ISoft.RichReports.Designer
 {

@@ -1,10 +1,12 @@
-﻿using ISoft.Wpf.RichReports.Controls;
+﻿using DevExpress.Xpf.RichEdit.Internal;
+using DevExpress.XtraRichEdit.Commands;
+using ISoft.Wpf.RichReports.Controls;
 
 namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class XpfRichEditCategoryUICommand : RichEditCategoryUICommand
     {
-        public XpfRichEditCategoryUICommand(XpfRichEditorControl richEditControl, RichEditCommandId id)
+        public XpfRichEditCategoryUICommand(RichReportDesignerEditorControl richEditControl, RichEditCommandId id)
             : base(richEditControl, id)
         {
 

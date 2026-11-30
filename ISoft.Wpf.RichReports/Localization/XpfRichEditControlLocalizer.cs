@@ -1,21 +1,48 @@
-﻿namespace ISoft.Wpf.RichReports.Localization
+﻿using DevExpress.Xpf.RichEdit;
+using DevExpress.Xpf.RichEdit.Localization;
+using ISoft.Utils.Localization;
+using System.Globalization;
+
+namespace ISoft.Wpf.RichReports.Localization
 {
     public class XpfRichEditControlLocalizer : XpfRichEditLocalizer
     {
-        //protected override void PopulateStringTable()
+        //public void Refresh()
         //{
-        //    base.PopulateStringTable();
-
-        //    AddString(RichEditControlStringId.Caption_PageFile, "ملف");
-        //    AddString(RichEditControlStringId.Caption_PageHome, "البداية");
-        //    AddString(RichEditControlStringId.Caption_PageInsert, "إدراج");
-        //    AddString(RichEditControlStringId.Caption_PagePageLayout, "إعدادات الصفحة");
-        //    AddString(RichEditControlStringId.Caption_PageTableDesign, "تصميم");
-        //    AddString(RichEditControlStringId.Caption_PageTableLayout, "خصائص");
+        //    ClearCore();
+        //    CreateStringTable();
         //}
 
+        //protected override void CreateStringTable()
+        //{
+        //    if (CultureInfo.CurrentUICulture.IsArabicCulture())
+        //    {
+        //        PopulateStringTable();
+        //    }
+        //    else
+        //    {
+        //        base.PopulateStringTable();
+        //    }
+        //}
+
+        //protected override string GetCultureCore()
+        //{
+        //    return CultureInfo.CurrentUICulture.Name;
+        //}
 
         protected override void PopulateStringTable()
+        {
+            //if (RunTimeCulturesManager.IsArabicCulture(CultureInfo.CurrentUICulture))
+            //{
+            PopulateArabicStringTable();
+            //}
+            //else
+            //{
+            //    base.PopulateStringTable();
+            //}
+        }
+
+        private void PopulateArabicStringTable()
         {
             AddString(RichEditControlStringId.Caption_BookmarkForm, "إشارة مرجعية");
             AddString(RichEditControlStringId.Caption_BookmarkFormAddButton, "إضافة");

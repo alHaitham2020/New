@@ -1,16 +1,18 @@
-﻿using System;
+﻿using ISoft.Utils.Data.Collection;
+using ISoft.Utils.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace ISoft.RichReports.Designer.Fields
 {
-    public class RichDisplayFieldCollection : ObservableUniqueDataCollectionBase<RichEditFieldKey, IRichDisplayField>, IRichDisplayFieldsCollection
+    public class RichDisplayFieldCollection : ObservableUniqueDataCollectionBase<string, IRichDisplayField>, IRichDisplayFieldsCollection
     {
-        private static readonly Func<IRichDisplayField, RichEditFieldKey> _selector = (x) => x.FieldKey;
+        private static readonly Func<IRichDisplayField, string> _selector = (x) => x.Path;
 
         public RichDisplayFieldCollection() : base(_selector)
         {
-
+            
         }
 
         public RichDisplayFieldCollection(IEnumerable<IRichDisplayField> collection) : base(collection, _selector)
@@ -18,22 +20,22 @@ namespace ISoft.RichReports.Designer.Fields
             
         }
 
-        protected override bool IsValidKey(RichEditFieldKey key) => key.IsValid();
+        protected override bool IsValidKey(string path) => !string.IsNullOrWhiteSpace(path);
 
         protected override IRichDisplayField CloneItem(IRichDisplayField item) => item.CreateClone();
 
-        IEnumerable<RichEditFieldKey> IRichDisplayFieldsReadOnlyCollection.FieldKeys => Keys;
+        IEnumerable<string> IRichDisplayFieldsReadOnlyCollection.FieldPaths => Keys;
 
         IRichDisplayField IRichDisplayFieldsReadOnlyCollection.FindByFieldProperty(string fieldProperty)
         {
             return Values.SingleOrDefault(x => fieldProperty.EqualsTo(x.FieldProperty));
         }
 
-        bool IRichDisplayFieldsReadOnlyCollection.ContainsField(RichEditFieldKey key) => ContainsKey(key);
+        bool IRichDisplayFieldsReadOnlyCollection.ContainsField(string path) => ContainsKey(path);
 
-        IRichDisplayField IRichDisplayFieldsReadOnlyCollection.GetFieldByKey(RichEditFieldKey key) => GetItem(key);
+        IRichDisplayField IRichDisplayFieldsReadOnlyCollection.GetFieldByPath(string path) => GetItem(path);
 
-        bool IRichDisplayFieldsReadOnlyCollection.TryGetField(RichEditFieldKey key, out IRichDisplayField item) => TryGetItem(key, out item);
+        bool IRichDisplayFieldsReadOnlyCollection.TryGetField(string key, out IRichDisplayField item) => TryGetItem(key, out item);
 
         void IRichDisplayFieldsCollection.LoadFrom(IEnumerable<IRichDisplayField> source) => LoadFrom(source);
     }

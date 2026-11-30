@@ -3,7 +3,7 @@ using System;
 
 namespace ISoft.RichReports.Data.Fields
 {
-    public class RichDataFieldGroup : RichFieldGroupBase, IRichDataFieldGroup
+    public class RichDataFieldGroup : RichFieldGroupNodeBase, IRichDataFieldGroup
     {
         #region Fields
         private readonly RichDataFieldCollection _fields;

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using DevExpress.XtraRichEdit.API.Native;
+using ISoft.Utils.Data.Collection;
+using System.Collections.Generic;
 
 namespace ISoft.RichEdit.Documents.Native
 {

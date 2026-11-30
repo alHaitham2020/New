@@ -1,4 +1,11 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.RichReports.Designer.Fields;
+using ISoft.Utils.Helpers;
+using System;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public abstract class ChangeFieldCodeCommandBase<T> : FieldBasedCommand
     {
@@ -55,7 +62,7 @@
             var name = field?.CachedMergeFieldName;
             if (name == null) return null;
             
-            return Control.Owner.DisplayFields.FindDataFieldByPath(name);
+            return Control.Designer.DisplayFields.FindDataFieldByPath(name);
         }
 
         protected IRichDisplayField GetInnerDisplayField(Field field)
@@ -69,7 +76,7 @@
             var fieldCode = ScanFieldCode(innerField);
             if (fieldCode == null) return null;
 
-            return Control.Owner.DisplayFields.FindFieldByKey(fieldCode.FieldKey);
+            return Control.Designer.DisplayFields.FindField(fieldCode);
         }
 
         protected IRichDisplayField GetDisplayField(Field field)
@@ -79,7 +86,7 @@
             var fieldCode = ScanFieldCode(field);
             if (fieldCode == null) return null;
            
-            return Control.Owner.DisplayFields.FindFieldByKey(fieldCode.FieldKey);
+            return Control.Designer.DisplayFields.FindField(fieldCode);
         }
 
         protected virtual bool CanChangeFieldCode(Field field) => field != null;

@@ -1,4 +1,13 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using DevExpress.XtraRichEdit.Localization;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.RichEdit.Documents;
+using ISoft.RichEdit.Fields.Codes;
+using ISoft.RichReports.Abstractions.Editor;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public abstract class FieldBasedCommand : FieldBasedRichEditMenuItemSimpleCommand
     {
@@ -18,7 +27,7 @@
 
         public override XtraRichEditStringId DescriptionStringId => XtraRichEditStringId.MenuCmd_None;
 
-        protected new IRichEditorControl Control => base.Control as IRichEditorControl;
+        public new IRichReportDesignerEditor Control => base.Control as IRichReportDesignerEditor;
 
         public sealed override void ForceExecute(ICommandUIState state)
         {

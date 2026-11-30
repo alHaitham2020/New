@@ -1,10 +1,12 @@
-﻿using ISoft.Wpf.RichReports.Controls;
+﻿using DevExpress.Xpf.RichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using ISoft.Wpf.RichReports.Controls;
 
 namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class XpfRichEditUICommand : RichEditUICommand
     {
-        protected new XpfRichEditorControl Control => base.Control as XpfRichEditorControl;
+        protected new RichReportDesignerEditorControl Control => base.Control as RichReportDesignerEditorControl;
 
         public XpfRichEditUICommand()
         {
@@ -15,7 +17,7 @@ namespace ISoft.Wpf.RichReports.Editor.Commands
 
         }
 
-        protected internal XpfRichEditUICommand(XpfRichEditorControl richEditControl, RichEditCommandId id) : base(richEditControl, id)
+        protected internal XpfRichEditUICommand(RichReportDesignerEditorControl richEditControl, RichEditCommandId id) : base(richEditControl, id)
         {
 
         }
@@ -25,7 +27,7 @@ namespace ISoft.Wpf.RichReports.Editor.Commands
 
         }
 
-        protected internal XpfRichEditUICommand(XpfRichEditorControl richEditControl, RichEditCommandId id, object parameter) : base(richEditControl, id, parameter)
+        protected internal XpfRichEditUICommand(RichReportDesignerEditorControl richEditControl, RichEditCommandId id, object parameter) : base(richEditControl, id, parameter)
         {
 
         }

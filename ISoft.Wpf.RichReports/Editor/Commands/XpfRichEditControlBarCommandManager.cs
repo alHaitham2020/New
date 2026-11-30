@@ -1,4 +1,8 @@
-﻿using System.Windows.Input;
+﻿using DevExpress.Utils.Commands;
+using DevExpress.Xpf.RichEdit;
+using DevExpress.XtraRichEdit.Commands;
+using DevExpress.XtraRichEdit.Internal;
+using System.Windows.Input;
 
 namespace ISoft.Wpf.RichReports.Editor.Commands
 {

@@ -1,4 +1,6 @@
-﻿using ISoft.RichEdit.Documents;
+﻿using DevExpress.XtraRichEdit.Fields;
+using DevExpress.XtraRichEdit.Model;
+using DevExpress.XtraRichEdit.Utils;
 using System;
 
 namespace ISoft.RichEdit.Documents

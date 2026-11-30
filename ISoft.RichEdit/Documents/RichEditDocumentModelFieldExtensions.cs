@@ -1,4 +1,6 @@
-﻿using ISoft.RichEdit.Documents;
+﻿using DevExpress.XtraRichEdit.Fields;
+using DevExpress.XtraRichEdit.Layout;
+using DevExpress.XtraRichEdit.Model;
 using System;
 using System.Text;
 
@@ -51,6 +53,7 @@ namespace ISoft.RichEdit.Documents
             return start.LogPosition.ToLogInterval(leng);
         }
 
+        // without start and end bracktes {}
         public static DocumentLogInterval GetCleanCodeInterval(this Field field, PieceTable table)
         {
             var start = DocumentModelPosition.FromRunEnd(table, field.Code.Start + 1);
@@ -79,13 +82,13 @@ namespace ISoft.RichEdit.Documents
             return parser.TryParseField(field, out result);
         }
 
-        public static Field FindFieldBySelection(Selection selection)
+        public static Field FindFieldBySelection(this Selection selection)
         {
             FieldController fieldController = new FieldController();
             return fieldController.FindFieldBySelection(selection);
         }
 
-        public static Field FindTopmostFieldBySelection(Selection selection)
+        public static Field FindTopmostFieldBySelection(this Selection selection)
         {
             FieldController fieldController = new FieldController();
             return fieldController.FindTopmostFieldBySelection(selection);

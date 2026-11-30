@@ -1,13 +1,17 @@
-﻿using System;
+﻿using ISoft.RichReports.Core.Enums;
+using ISoft.RichReports.Core.Models.Data;
+using ISoft.RichReports.Fields;
+using ISoft.Utils.DataModel;
+using ISoft.Utils.Helpers;
+using System;
 
 namespace ISoft.RichReports.Models
 {
-    public class RichReportCalculatedFieldModel : ObjectBase, IRichReportCalculatedFieldInfo
+    public class RichReportCalculatedFieldModel : ObjectBase
     { 
-        public static readonly string FieldNamePrefix = "CalculatedField";
-        public static readonly string DisplayNamePrefix = "حقل";
+        public static readonly string FieldNamePrefix = "CF";
+        public static readonly string DisplayNamePrefix = "حقل محسوب";
 
-        private string _fieldName;
         private string _displayName;
         private string _expression;
         private RichCalculatedFieldType? _fieldType = RichCalculatedFieldType.None;
@@ -22,18 +26,8 @@ namespace ISoft.RichReports.Models
             set => _fieldType = value;
         }
 
-        public string FieldName
-        {
-            get
-            {
-                return _fieldName;
-            }
-            set
-            {
-                _fieldName = value;
-            }
-        }
-
+        public string FieldName => Id.TryConvertToString();
+       
         public string DisplayName
         {
             get
@@ -67,7 +61,6 @@ namespace ISoft.RichReports.Models
             ArgumentGuardHelper.ArgumentNotNull(info, nameof(info));
 
             Id = info.Id;
-            FieldName = info.FieldName;
             DisplayName = info.DisplayName;
             DataMember = info.DataMember;
             Expression = info.Expression;
@@ -78,6 +71,19 @@ namespace ISoft.RichReports.Models
         public RichReportCalculatedFieldModel()
         {
 
+        }
+
+        public IRichReportCalculatedFieldInfo ToCalculatedFieldInfo()
+        {
+            return new RichReportCalculatedFieldInfo()
+            {
+                Id = Id,
+                DisplayName = DisplayName,
+                DataMember = DataMember,
+                Expression = Expression,
+                FieldType = FieldType,
+                ReportId = ReportId,
+            };
         }
     }
 }

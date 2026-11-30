@@ -1,4 +1,18 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Expressions
+﻿using DevExpress.Data.Controls.ExpressionEditor;
+using DevExpress.Data.Filtering;
+using DevExpress.Data.Filtering.Helpers;
+using DevExpress.DataAccess.Native.ExpressionEditor;
+using DevExpress.Xpf.Editors.ExpressionEditor.Native;
+using DevExpress.Xpf.ExpressionEditor;
+using DevExpress.Xpf.ExpressionEditor.Native;
+using ISoft.Core.UI.Extensions;
+using ISoft.RichEdit.Expressions;
+using ISoft.Utils.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ISoft.Wpf.RichReports.Editor.Expressions
 {
     public class RichEditExpressionEditorControl : ExpressionEditorControl
     {
@@ -13,6 +27,7 @@
                 richEdit, autoComplete, documentationControl, toolTipProvider, context);
         }
 
+        #region Actions
         /// <summary>
         /// Commits the current editor buffer so that
         /// <see cref="GetCurrentExpressionString"/> reflects the user's latest edits.
@@ -168,5 +183,6 @@
 
             return distinct > 1;
         }
+        #endregion
     }
 }

@@ -1,4 +1,7 @@
-﻿namespace ISoft.Wpf.RichReports.Models
+﻿using ISoft.RichReports.Core.Templates.Models;
+using ISoft.RichReports.Models.Reports;
+
+namespace ISoft.Wpf.RichReports.Models
 {
     public interface IXpfRichReport : IRichReport
     {
@@ -6,16 +9,8 @@
 
         IXpfRichReportTemplateItemsSource StoreTemplatesSource { get; }
 
-        IRichReportTemplate DesignerTemplate { get; }
+        internal IRichReportTemplate DesignerTemplate { get; }
 
-        Task NewTemplateAsync();
-
-        Task CloneAsync(Guid? templateKey);
-
-        Task EditTemplateAsync(Guid? templateKey);
-
-        void EditTemplate(IRichReportTemplate template);
-
-        void ShowTemplatesEditorDialog(string title = null);
+        internal void SetDesignerTemplate(IRichReportTemplate template);
     }
 }

@@ -1,89 +1,38 @@
 ﻿using ISoft.RichReports.Context;
-using ISoft.RichReports.Data.Sources;
 using ISoft.RichReports.Models.Reports;
+using System;
 
 namespace ISoft.RichReports.Factories
 {
-    /// <summary>
-    /// Factory for creating report instances
-    /// </summary>
-    public class RichReportFactory
+    public sealed class RichReportFactory : IRichReportFactory<RichReportContextDependencies, IRichReportContext, IRichReport>
     {
-        public static IRichReport CreateReport(IRichReportContext context)
+        private readonly IRichReportContextFactory _contextFactory;
+
+        public RichReportFactory(IRichReportContextFactory contextFactory)
         {
-            return new RichReport(context);
+            _contextFactory = contextFactory
+                ?? throw new ArgumentNullException(nameof(contextFactory));
         }
 
-        /// <summary>
-        /// Creates a desktop report instance
-        /// </summary>
-        public static IRichReport CreateReport(RichReportContextDependencies dependencies)
+        public IRichReport Create(RichReportContextDependencies dependencies)
         {
-            var context = RichReportContextBuilder.Build(dependencies);
+            if (dependencies == null)
+                throw new ArgumentNullException(nameof(dependencies));
 
-            return new RichReport(context);
-        }
+            var context = _contextFactory.Create(dependencies);
 
-        public static IRichReport CreateReport(
-            IReportInfo reportInfo,
-            IRichReportDataSource dataSource,
-            IRichReportTemplateStorage storageService,
-            IRichDefaultTemplateInfoProvider defaultTemplateInfoProvider,
-            IRichReportTemplateInfoProvider templateProvider,
-            IRichReportPrintPermissionInfo permissionService,
-            IRichReportProperties properties)
-        {
-            var context = RichReportContextBuilder
-                            .Create(reportInfo, dataSource)
-                            .WithTemplateStorage(storageService)
-                            .WithPermissionsInfo(permissionService)
-                            .WithProperties(properties)
-                            .WithDefaultTemplateInfoProvider(defaultTemplateInfoProvider)
-                            .WithTemplateInfoProvider(templateProvider)
-                            .Build();
+            var report = new RichReport(context);
 
-            return CreateReport(context);
-        }
-
-        public static IRichReport CreateReport(
-            IReportInfo reportInfo,
-            IRichReportDataSource dataSource,
-            IRichReportTemplateService templateService,
-            IRichReportTemplateInfoProvider templateProvider,
-            IRichReportPrintPermissionInfo permissionService,
-            IRichReportProperties properties,
-            IRichTemplateRegistry registry)
-        {
-            var defaultTemplateProvider = new RichRegistryDefaultTemplateProvider(registry);
-
-            return CreateReport(reportInfo,
-                                dataSource,
-                                new RichReportTemplateStorage(reportInfo, templateService),
-                                defaultTemplateProvider,
-                                templateProvider,
-                                permissionService,
-                                properties);
-        }
-
-        /// <summary>
-        /// Creates a desktop report instance
-        /// </summary>
-        public static IRichReport CreateReport(
-            IReportInfo reportInfo,
-            IRichReportDataSource dataSource,
-            IRichReportTemplateService templateService,
-            IRichDefaultTemplateInfoProvider defaultTemplateInfoProvider,
-            IRichReportTemplateInfoProvider templateProvider,
-            IRichReportPrintPermissionInfo permissionService,
-            IRichReportProperties properties)
-        {
-            return CreateReport(reportInfo,
-                                dataSource,
-                                new RichReportTemplateStorage(reportInfo, templateService),
-                                defaultTemplateInfoProvider,
-                                templateProvider,
-                                permissionService,
-                                properties);
+            try
+            {
+                report.Initialize();
+                return report;
+            }
+            catch
+            {
+                report.Dispose();
+                throw;
+            }
         }
     }
 }

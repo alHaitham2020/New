@@ -33,6 +33,8 @@ namespace ISoft.RichEdit.Documents.Native
         /// <summary>Even-page footers.</summary>
         FooterEven = 1 << 6,    // 64
 
+        TextBox = 1 << 7,
+
         /// <summary>All headers of all sections.</summary>
         AllHeaders = HeaderFirst | HeaderOdd | HeaderEven,                       // 14
 
@@ -43,6 +45,8 @@ namespace ISoft.RichEdit.Documents.Native
         AllHeadersAndFooters = AllHeaders | AllFooters,                          // 126
 
         /// <summary>Everything: body + all headers + all footers.</summary>
-        All = Body | AllHeadersAndFooters                                        // 127
+        All = Body | AllHeadersAndFooters | TextBox,                              // 127
+
+        AllExcludeTextBox = Body | AllHeadersAndFooters
     }
 }

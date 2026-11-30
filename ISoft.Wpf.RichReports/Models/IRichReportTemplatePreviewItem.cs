@@ -1,4 +1,5 @@
-﻿using System.Windows.Media;
+﻿using ISoft.RichReports.Models;
+using System.Windows.Media;
 
 namespace ISoft.Wpf.RichReports.Models
 {

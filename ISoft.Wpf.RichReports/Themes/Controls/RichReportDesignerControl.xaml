@@ -1,6 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:ISoft.RichReportDesigner.UI.Controls"
+                    xmlns:local="clr-namespace:ISoft.Wpf.RichReports.Controls"
                     xmlns:dxre="http://schemas.devexpress.com/winfx/2008/xaml/richedit"
                     xmlns:dxret="http://schemas.devexpress.com/winfx/2008/xaml/richedit/themekeys"
                     xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
@@ -11,10 +11,10 @@
                     xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm" 
                     xmlns:Isoftui="http://schemas.ISoft.com/winfx/2008/xaml/core/ui" 
                     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-                    xmlns:localt="clr-namespace:ISoft.RichReportDesigner.UI.Markup.ThemeResources">
+                    xmlns:localt="clr-namespace:ISoft.Wpf.RichReports.Markup.ThemeResources">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/ISoft.RichReportDesigner.UI;component/Themes/Internal/DesignerResources.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/ISoft.Wpf.RichReports;component/Themes/Internal/DesignerResources.xaml"/>
     </ResourceDictionary.MergedDictionaries>
     
     <Style TargetType="{x:Type local:RichReportDesignerControl}">
@@ -61,14 +61,14 @@
                                                   ShowInDocumentSelector="False" 
                                                   ItemWidth="220"
                                                   Caption="قائمة الحقول"
-                                                  Visibility="{Binding RelativeSource={RelativeSource TemplatedParent},Path=ShowFieldsPanel,Converter={dxmvvm:BooleanToVisibilityConverter}}">        
+                                                  Visibility="{Binding RelativeSource={RelativeSource TemplatedParent},Path=ShowFieldsPanel,Mode=TwoWay,Converter={dxmvvm:BooleanToVisibilityConverter}}">        
                                     <local:RichReportDesignerFieldsPanel x:Name="PART_FieldsPanel" 
                                                                          FieldsSource="{Binding RelativeSource={RelativeSource TemplatedParent},Path=DisplayFields}"/>
                                 </dxdo:LayoutPanel>
 
                                 <dxdo:DocumentPanel x:Name="PART_DesignerDocumentPane" Caption="التصميم" Background="Transparent">
 
-                                    <local:XpfRichEditorControl 
+                                    <local:RichReportDesignerEditorControl 
                                                       x:Name="PART_RichEdit"
                                                       CommandBarStyle="Empty"
                                                       UseLayoutRounding="True" 
@@ -143,7 +143,7 @@
                                             </dxre:RichEditMenuCustomization>-->
                                         </dxre:RichEditControl.MenuCustomizations>
                                         
-                                    </local:XpfRichEditorControl>
+                                    </local:RichReportDesignerEditorControl>
                                     
                                 </dxdo:DocumentPanel>
                                 
@@ -154,30 +154,12 @@
                         <!-- Status Bar -->
                         <dxr:RibbonStatusBarControl x:Name="PART_RibbonStatusBarControl" Grid.Row="2" DockPanel.Dock="Bottom">
                             <dxr:RibbonStatusBarControl.RightItems>
-                                <!--<dxb:BarEditItem Name="edZoom"
-                                                 EditWidth="150"
-                                                 ShowScreenTip="False"
-                                                 Content="{DXBinding '$string.Format(`{0:f0}%`, @p.ZoomValue)', Mode=OneWay}">    
-                                    <dxb:BarEditItem.EditTemplate>
-                                        <DataTemplate>
-                                            <dxe:TrackBarEdit Width="150">
-                                                <dxmvvm:Interaction.Behaviors>
-                                                    <dxe:OfficeZoomTrackBarBehavior Value="{Binding RelativeSource={RelativeSource Self}, Path=(local:RichReportDesignerControl.Designer).ZoomValue, Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="10" Maximum="500" />
-                                                </dxmvvm:Interaction.Behaviors>
-                                                <dxe:TrackBarEdit.StyleSettings>
-                                                    <dxe:TrackBarZoomStyleSettings />
-                                                </dxe:TrackBarEdit.StyleSettings>
-                                            </dxe:TrackBarEdit>
-                                        </DataTemplate>
-                                    </dxb:BarEditItem.EditTemplate>
-                                </dxb:BarEditItem>-->
-
                                 <dxb:BarEditItem EditWidth="150" 
                                                  x:Name="zoomEdit" 
                                                  Content="{DXBinding '$string.Format(`{0:f0}%`, @s.EditValue)', Mode=OneWay}"
                                                  EditValue="1">
                                     <dxb:BarEditItem.EditSettings>
-                                        <dxe:TrackBarEditSettings Minimum="0.3" Maximum="1.7" SmallStep="0.1" LargeStep="0.2">
+                                        <dxe:TrackBarEditSettings Minimum="0.1" Maximum="5" SmallStep="0.1" LargeStep="0.2">
                                             <dxe:TrackBarEditSettings.StyleSettings>
                                                 <dxe:TrackBarZoomStyleSettings/>
                                             </dxe:TrackBarEditSettings.StyleSettings>

@@ -1,4 +1,16 @@
-﻿using System.Collections.ObjectModel;
+﻿using DevExpress.Mvvm.POCO;
+using ISoft.Mvvm.Data;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.Utils.Data.AsyncData;
+using ISoft.Utils.Extentions;
+using ISoft.Utils.Helpers;
+using ISoft.Utils.Mvvm;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ISoft.Wpf.RichReports.Models
 {
@@ -113,6 +125,7 @@ namespace ISoft.Wpf.RichReports.Models
                 Content = template.Content,
                 IsShared = template.IsShared,
                 ModifiedDate = template.ModifiedDate,
+                Version = template.Version,
             });
         }
         #endregion

@@ -1,4 +1,7 @@
-﻿using ISoft.Wpf.RichReports.Editor.Commands;
+﻿using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Internal;
+using DevExpress.XtraRichEdit.Services.Implementation;
+using ISoft.Wpf.RichReports.Editor.Commands;
 
 namespace ISoft.Wpf.RichReports.Editor.Services
 {

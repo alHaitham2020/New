@@ -1,4 +1,10 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.RichReports.Data.Fields;
+using ISoft.RichReports.Designer.Fields;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public abstract class ChangeFieldFormatCommandBase : ChangeFieldSwitchValueCommand<string>
     {

@@ -1,4 +1,13 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.Utils.Commands;
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.Model;
+using ISoft.RichEdit.Documents;
+using ISoft.RichEdit.Fields.Formatting;
+using ISoft.RichEdit.Fields.Switches;
+using ISoft.Utils.Helpers;
+using System;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public abstract class ChangeFieldSwitchValueCommand<T> : ChangeFieldCodeCommandBase<T>
     {
@@ -59,9 +68,6 @@
                 var newCode = fieldCode.Build();
                 if (!string.IsNullOrEmpty(newCode))
                 {
-                    //var interval = field.GetCodeInterval(ActivePieceTable);
-                    //var range = Control.Document.CreateRange(interval.Start.ToInt(), interval.Length);
-                    //Control.Document.ReplaceFieldCode(range, newCode);
                     Helper.ReplaceFieldCode(field, newCode);
                 }
             }
@@ -93,8 +99,6 @@
                 var deleteStart = startPosition.LogPosition + switchInfo.CodeInfo.StartIndex;
                 var deleteLength = switchInfo.CodeInfo.Length + switchInfo.ValueInfo.Length + 2; // +2 for spaces
                 Helper.DeleteTextFromFieldCode(field, deleteStart, deleteLength);
-                //var range = Control.Document.CreateRange(deleteStart.ToInt(), deleteLength);
-                //Control.Document.Delete(range);
                 return;
             }
 
@@ -104,8 +108,6 @@
                 var switchCode = RichFieldSwitch.CreateSwitch(switchKey, switchValue).Build();
                 var endPosition = field.GetCodeEndPosition(ActivePieceTable);
                 Helper.InsertTextIntoField(field, endPosition.LogPosition, switchCode);
-                //var insertPosition = Control.Document.CreatePosition(endPosition.LogPosition.ToInt());
-                //Control.Document.InsertText(insertPosition, switchCode);
                 return;
             }
 
@@ -115,8 +117,6 @@
                 var updateStart = startPosition.LogPosition + switchInfo.ValueInfo.StartIndex;
                 var sv = RichFieldSwitchCodeHelper.NormalizeSwitchValue(switchValue);
                 Helper.UpdateTextInFieldCode(field, updateStart, switchInfo.ValueInfo.Length, sv);
-                //var rng = Control.Document.CreateRange(updateStart.ToInt(), switchInfo.ValueInfo.Length);
-                //Control.Document.Replace(rng, sv);
             }
         }
 
@@ -136,38 +136,22 @@
             return Scanner.FindSpecificSwitch(Helper.GetCleanCode(field), SwitchKey);
         }
 
-        protected RichFieldFormatType GetFieldFormatType(Field field)
+        protected RichEditFieldFormatType GetFieldFormatType(Field field)
         {
             if (field == null)
             {
-                return RichFieldFormatType.None;
+                return RichEditFieldFormatType.None;
             }
 
             var fieldSwitch = FindFieldSwitch(field);
             if (fieldSwitch == null)
             {
-                return RichFieldFormatType.None;
+                return RichEditFieldFormatType.None;
             }
 
-            return fieldSwitch.IsFormatSwitch ? fieldSwitch.SwitchType.ToFormatType() : RichFieldFormatType.None;
+            return fieldSwitch.IsFormatSwitch ? fieldSwitch.SwitchType.ToFormatType() : RichEditFieldFormatType.None;
         }
 
-        //    //private void ReplaceNative(ICommandUIState state)
-        //    //{
-        //    //    var vl = state as IValueBasedCommandUIState<FieldBarcodeType>;
-
-        //    //    DocumentRange selection = Control.Document.Selection;
-        //    //    var serv = new RichFieldManagerService();
-        //    //    if (serv != null)
-        //    //    {
-        //    //        var field = Control.Document.Fields.FirstOrDefault(f => f.Range.Contains(selection.Start));
-
-        //    //        if (field != null)
-        //    //        {
-        //    //            serv.UpdateSwitchValue(Control.Document, field, RichMergeFieldFormater.BarcodeKey, $"{vl.Value}", true);
-        //    //        }
-        //    //    }
-        //    //}
         #endregion
     }
 }

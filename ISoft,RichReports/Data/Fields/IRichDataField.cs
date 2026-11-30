@@ -7,8 +7,5 @@ namespace ISoft.RichReports.Data.Fields
         new IRichDataFieldGroup ParentGroup { get; }
 
         bool AllowUseDefaultEmptyValue { get; }
-
-        string FieldDataName { get; }
     }
-
 }

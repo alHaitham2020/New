@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ISoft.Utils.Data.Collection;
+using ISoft.Utils.Helpers;
+using System;
 using System.Collections.Generic;
 
 namespace ISoft.RichReports.Data.Fields
@@ -42,6 +44,22 @@ namespace ISoft.RichReports.Data.Fields
             return null;
         }
 
+        bool IRichDataFieldGroupCollection.ContainsField(string fieldPath)
+        {
+            if (string.IsNullOrEmpty(fieldPath)) return false;
+
+            foreach (IRichDataFieldGroup group in Values)
+            {
+                if (group.Fields.ContainsField(fieldPath))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
         IRichDataFieldGroup IRichDataFieldGroupCollection.FindGroupContainingField(string fieldPath)
         {
             if (string.IsNullOrEmpty(fieldPath)) return null;
@@ -63,7 +81,7 @@ namespace ISoft.RichReports.Data.Fields
 
         bool IRichDataFieldGroupCollection.TryGetGroup(string path, out IRichDataFieldGroup item) => TryGetItem(path, out item);
 
-        void IRichDataFieldGroupCollection.LoadFromSource(IEnumerable<IRichDataFieldGroup> source) => LoadClonedFrom(source);
+        internal void LoadFromSource(IEnumerable<IRichDataFieldGroup> source) => LoadClonedFrom(source);
 
         #endregion
     }

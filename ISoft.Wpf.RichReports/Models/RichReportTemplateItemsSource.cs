@@ -1,4 +1,16 @@
-﻿namespace ISoft.Wpf.RichReports.Models
+﻿using DevExpress.Mvvm.POCO;
+using ISoft.Printing.Shared.Data;
+using ISoft.RichReports.Core.Abstractions.Options;
+using ISoft.RichReports.Core.Enums;
+using ISoft.RichReports.Core.Templates.Models;
+using ISoft.Utils.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ISoft.Wpf.RichReports.Models
 {
     /// <summary>
     /// Thread-safe template items collection with async loading support

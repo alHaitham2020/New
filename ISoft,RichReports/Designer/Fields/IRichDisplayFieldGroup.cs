@@ -1,7 +1,7 @@
-﻿using ISoft_RichReports.Fields;
+﻿using ISoft.RichReports.Fields;
 using System.Drawing;
 
-namespace ISoft_RichReports.Designer.Fields
+namespace ISoft.RichReports.Designer.Fields
 {
     public interface IRichDisplayFieldGroup : IRichFieldGroup
     {

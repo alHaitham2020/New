@@ -1,4 +1,10 @@
-﻿using ISoft.Wpf.RichReports.Services.UI;
+﻿using ISoft.Mvvm.Extentions;
+using ISoft.Mvvm.ViewModel.Common;
+using ISoft.Utils.Extentions;
+using ISoft.Utils.Helpers;
+using ISoft.Wpf.RichReports.Models;
+using ISoft.Wpf.RichReports.Services.UI;
+using System;
 
 namespace ISoft.Wpf.RichReports.ViewModels
 {
@@ -21,6 +27,20 @@ namespace ISoft.Wpf.RichReports.ViewModels
         protected override bool TryClosing()
         {
             return base.TryClosing() && CanCloseTemplate();
+        }
+
+        protected override async void OnBeforeDocumentClosed()
+        {
+            base.OnBeforeDocumentClosed();
+
+            try
+            {
+                await this.TrySerializeViewAsync(ViewSerializationService);
+            }
+            catch(Exception ex)
+            {
+                RunTimeLogger.CurrentLogger.LogException(ex);
+            }
         }
 
         #endregion

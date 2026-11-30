@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:dxa="http://schemas.devexpress.com/winfx/2008/xaml/accordion"
                     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-                    xmlns:local="clr-namespace:ISoft.RichReportDesigner.UI.Controls" 
+                    xmlns:local="clr-namespace:ISoft.Wpf.RichReports.Controls" 
                     xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
                     xmlns:isoftUtls="http://schemas.ISoft.com/winfx/2008/xaml/utils" 
-                    xmlns:richcore="http://schemas.ISoft.com/winfx/2008/xaml/richReportDesigner/core" 
+                    xmlns:richcore="http://schemas.ISoft.com/winfx/2008/xaml/richReports" 
                     xmlns:Isoftui="http://schemas.ISoft.com/winfx/2008/xaml/core/ui">
 
     <Isoftui:DrawingColorToBrushConverter x:Key="colorConverter"/>
@@ -21,12 +21,12 @@
     </dxmvvm:ObjectToObjectConverter>
 
     <dxmvvm:ObjectToObjectConverter  x:Key="fieldGroupCategoryToImageConverter" DefaultSource="{x:Null}" DefaultTarget="{dx:DXImage SvgImages/Icon Builder/Actions_FolderClose.svg}">
-        <dxmvvm:MapItem Source="{x:Static richcore:RichDisplayFieldGroupCategory.SystemFields}"   Target="{dx:DXImage SvgImages/Business Objects/BO_Address.svg}"/>
-        <dxmvvm:MapItem Source="{x:Static richcore:RichDisplayFieldGroupCategory.DataFields}"  Target="{dx:DXImage SvgImages/Icon Builder/Actions_Database.svg}"/>
-        <dxmvvm:MapItem Source="{x:Static richcore:RichDisplayFieldGroupCategory.DocumentProperties}"  Target="{dx:DXImage SvgImages/Outlook Inspired/CustomerProfileReport.svg}"/>
-        <dxmvvm:MapItem Source="{x:Static richcore:RichDisplayFieldGroupCategory.CustomProperties}" Target="{dx:DXImage SvgImages/RichEdit/CustomizeMergeField.svg}"/>
-        <dxmvvm:MapItem Source="{x:Static richcore:RichDisplayFieldGroupCategory.DocumentVariables}"  Target="{dx:DXImage SvgImages/Business Objects/BO_State.svg}"/>
-        <dxmvvm:MapItem Source="{x:Static richcore:RichDisplayFieldGroupCategory.CalculatedFields}"  Target="{dx:DXImage SvgImages/Reports/AddCalculatedField.svg}"/>
+        <dxmvvm:MapItem Source="{x:Static richcore:RichFieldGroupCategory.SystemFields}"   Target="{dx:DXImage SvgImages/Business Objects/BO_Address.svg}"/>
+        <dxmvvm:MapItem Source="{x:Static richcore:RichFieldGroupCategory.DataFields}"  Target="{dx:DXImage SvgImages/Icon Builder/Actions_Database.svg}"/>
+        <dxmvvm:MapItem Source="{x:Static richcore:RichFieldGroupCategory.DocumentProperties}"  Target="{dx:DXImage SvgImages/Outlook Inspired/CustomerProfileReport.svg}"/>
+        <dxmvvm:MapItem Source="{x:Static richcore:RichFieldGroupCategory.CustomProperties}" Target="{dx:DXImage SvgImages/RichEdit/CustomizeMergeField.svg}"/>
+        <dxmvvm:MapItem Source="{x:Static richcore:RichFieldGroupCategory.DocumentVariables}"  Target="{dx:DXImage SvgImages/Business Objects/BO_State.svg}"/>
+        <dxmvvm:MapItem Source="{x:Static richcore:RichFieldGroupCategory.CalculatedFields}"  Target="{dx:DXImage SvgImages/Reports/AddCalculatedField.svg}"/>
     </dxmvvm:ObjectToObjectConverter>
     
     <Style x:Key="fieldItemContainerStyle" TargetType="dxa:AccordionItem">

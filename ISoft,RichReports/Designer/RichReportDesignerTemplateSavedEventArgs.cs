@@ -1,4 +1,6 @@
-﻿namespace ISoft_RichReports.Designer
+﻿using ISoft.RichReports.Core.Templates.Models;
+
+namespace ISoft.RichReports.Designer
 {
     public class RichReportDesignerTemplateSavedEventArgs : RichReportDesignerTemplateEventArgs
     {

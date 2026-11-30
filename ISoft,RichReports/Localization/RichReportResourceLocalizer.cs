@@ -1,4 +1,5 @@
-﻿using System.Resources;
+﻿using ISoft.Utils.Localization;
+using System.Resources;
 
 namespace ISoft.RichReports.Localization
 {

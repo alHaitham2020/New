@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ISoft.Utils.DataAnnotations;
+using System;
 
 namespace ISoft.RichReports.Data.Annotations
 {

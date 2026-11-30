@@ -1,6 +1,7 @@
-﻿using System;
+﻿using ISoft.Utils.Extentions;
+using System;
 
-namespace ISoft_RichReports.Data.Fields
+namespace ISoft.RichReports.Data.Fields
 {
     public static class RichFieldDataPathHelper
     {

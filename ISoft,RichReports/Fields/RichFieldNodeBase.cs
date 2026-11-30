@@ -1,4 +1,7 @@
-﻿using ISoft.RichReports.Data.Fields;
+﻿using ISoft.Office.Images;
+using ISoft.RichEdit.Fields.Formatting;
+using ISoft.RichReports.Data.Fields;
+using ISoft.Utils.Enumrations;
 
 namespace ISoft.RichReports.Fields
 {
@@ -8,7 +11,7 @@ namespace ISoft.RichReports.Fields
         private string _fieldProperty;
         private bool _isDetailField;
         private string _dataMember;
-        private RichFieldFormat? _fieldFormat;
+        private RichEditFieldFormat? _fieldFormat;
         private object _nullValue;
         private DataTypeKind _dataTypeKind = DataTypeKind.None;
         private RichFieldDataTypeCategory _dataTypeCategory = RichFieldDataTypeCategory.None;
@@ -34,7 +37,7 @@ namespace ISoft.RichReports.Fields
             set { _fieldProperty = value; }
         }
 
-        public RichFieldFormat? FieldFormat
+        public RichEditFieldFormat? FieldFormat
         {
             get => _fieldFormat;
             set => _fieldFormat = value;
@@ -64,9 +67,16 @@ namespace ISoft.RichReports.Fields
             set => _imageSchemeType = value;
         }
 
+        /// <summary>
+        /// if IsDetailField (is Row in table) then name else full path
+        /// If the field is a detail field, return just the name without the parent table name (dataMember)
+        /// Name without parent tablename (dataMember) for ex (AttachmentTable.Number) => (Number)
+        /// </summary>
+        public string FieldDataName => IsDetailField ? Name : Path;
+
         public virtual bool IsImageField => ImageSchemeType != ImageUriSchemeType.None;
 
-        public bool HasFormat => !RichFieldFormat.IsNullOrEmpty(FieldFormat);
+        public bool HasFormat => !RichEditFieldFormat.IsNullOrEmpty(FieldFormat);
 
         public override bool IsGroup => false;
 

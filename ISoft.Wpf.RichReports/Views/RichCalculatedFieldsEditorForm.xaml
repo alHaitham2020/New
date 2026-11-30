@@ -1,4 +1,4 @@
-﻿<Isoftui:DocumentViewControl x:Class="ISoft.RichReportDesigner.UI.View.RichCalculatedFieldsEditorForm"
+﻿<Isoftui:DocumentViewControl x:Class="ISoft.Wpf.RichReports.Views.RichCalculatedFieldsEditorForm"
                             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -30,6 +30,10 @@
                                Command="{Binding EditCommand}"
                                CommandParameter="{Binding SelectedItem}"
                                Style="{Isoftui:BarsThemeResource ResourceId=EditBarButtonStyle}"/>
+            <dxb:BarButtonItem Name="bReName"
+                    Style="{Isoftui:BarsThemeResource ResourceId=RenameBarButtonStyle}"
+                    Command="{Binding RenameCommand}"
+                    CommandParameter="{Binding SelectedItem}"/>
             <dxb:BarButtonItem Name="bDelete" 
                                Command="{Binding DeleteCommand}"
                                CommandParameter="{Binding SelectedItem}"
@@ -44,8 +48,7 @@
                 ItemsSource="{Binding FieldsSource}"
                 SelectedItem="{Binding SelectedItem,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
                 Style="{Isoftui:GridControlThemeResource ResourceId=CommonGridControlStyle}">
-            <dxg:GridColumn Width="1*" Header="الوصف" FieldName="DisplayName"/>
-            <dxg:GridColumn DefaultSortOrder="Descending" Width="1*" Header="الإسم" FieldName="FieldName" />
+            <dxg:GridColumn Width="1*" Header="الإسم" FieldName="DisplayName"/>
             <dxg:GridColumn Width="0.5*" Header="النوع" FieldName="FieldType"/>
             <dxg:GridColumn Width="0.6*" Header="ضمن جدول" FieldName="IsDetail" Style="{Isoftui:GridControlThemeResource ResourceId=BooleanColumnStyle}" />
             <dxg:GridColumn Width="2*" Header="المعادلة" FieldName="Expression"/>

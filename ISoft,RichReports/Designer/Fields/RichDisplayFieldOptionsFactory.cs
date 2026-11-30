@@ -1,4 +1,7 @@
-﻿using System;
+﻿using ISoft.RichEdit.Fields.Core;
+using ISoft.RichEdit.Fields.Options;
+using ISoft.Utils.Helpers;
+using System;
 using System.Collections.Generic;
 
 namespace ISoft.RichReports.Designer.Fields
@@ -30,7 +33,7 @@ namespace ISoft.RichReports.Designer.Fields
                 [RichEditFieldType.DocPropertyField] = f => RichDocPropertyFieldOptions.Create(f.FieldProperty, f.FieldFormat),
                 [RichEditFieldType.DocVariableField] = f => RichDocVariableFieldOptions.Create(f.FieldProperty, f.FieldFormat),
                 [RichEditFieldType.CustomPropertyField] = f => RichDocCustomPropertyFieldOptions.Create(f.FieldProperty, f.FieldFormat),
-                [RichEditFieldType.ExpEditCalculatedField] = f => RichExpressionEditorCalculatedFieldOptions.Create(f.FieldProperty, f.FieldFormat),
+                [RichEditFieldType.ExpressionEditCalculatedField] = f => RichExpressionEditorCalculatedFieldOptions.Create(f.FieldProperty, f.FieldFormat),
                 [RichEditFieldType.IncludePictureField] = f => RichIncludePictureFieldOptions.Create(f.FieldProperty),
                 [RichEditFieldType.HyperlinkField] = f => RichHyperlinkFieldOptions.Create(f.FieldProperty, f.FieldFormat),
 

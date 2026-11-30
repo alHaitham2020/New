@@ -4,17 +4,17 @@ namespace ISoft.RichReports.Designer.Fields
 {
     public interface IRichDisplayFieldsReadOnlyCollection : IReadOnlyCollection<IRichDisplayField>
     {
-        IRichDisplayField this[RichEditFieldKey key] { get; }
+        IRichDisplayField this[string path] { get; }
 
-        IEnumerable<RichEditFieldKey> FieldKeys { get; }
+        IEnumerable<string> FieldPaths { get; }
 
-        bool ContainsField(RichEditFieldKey key);
+        bool ContainsField(string path);
 
         IRichDisplayField FindByFieldProperty(string fieldProperty);
 
-        IRichDisplayField GetFieldByKey(RichEditFieldKey key);
+        IRichDisplayField GetFieldByPath(string path);
 
-        bool TryGetField(RichEditFieldKey key, out IRichDisplayField item);
+        bool TryGetField(string path, out IRichDisplayField item);
     }
 
 }

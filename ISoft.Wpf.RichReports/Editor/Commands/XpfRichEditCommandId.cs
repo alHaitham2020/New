@@ -1,4 +1,6 @@
-﻿namespace ISoft.Wpf.RichReports.Editor.Commands
+﻿using DevExpress.XtraRichEdit.Commands;
+
+namespace ISoft.Wpf.RichReports.Editor.Commands
 {
     public class XpfRichEditCommandId
     {

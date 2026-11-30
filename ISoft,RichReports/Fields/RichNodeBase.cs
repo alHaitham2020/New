@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ISoft.Utils.DataModel;
+using ISoft.Utils.Extentions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -24,7 +26,7 @@ namespace ISoft.RichReports.Fields
         public string DisplayName
         {
             get => _displayName;
-            set => SetProperty(ref _displayName, value);
+            set => _displayName = value;
         }
 
         public string Path
