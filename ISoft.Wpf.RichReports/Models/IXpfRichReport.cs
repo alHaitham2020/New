@@ -12,5 +12,9 @@ namespace ISoft.Wpf.RichReports.Models
         internal IRichReportTemplate DesignerTemplate { get; }
 
         internal void SetDesignerTemplate(IRichReportTemplate template);
+
+
+
+
     }
 }
